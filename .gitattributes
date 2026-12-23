@@ -1,0 +1,2 @@
+# The page is one big HTML file with its data inside: GitHub should show the language of the program, Python.
+page/*.html linguist-detectable=false
