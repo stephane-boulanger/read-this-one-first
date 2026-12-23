@@ -1,0 +1,45 @@
+# Protocol
+
+Written on 23 December 2026, before any method had scored a test message. Rules are added at the end, never rewritten.
+
+## Question
+
+After a bad night on a fictional night train, 300 messages wait. Which method puts the passengers who need help now at the top of the pile?
+
+**Read now** means: someone is at risk, or is still stuck and needs help today. Every other message can wait its turn. All messages are read in the end; only the order changes.
+
+## Messages
+
+- 400 fictional messages to Velane Night Trains, in French, with an English translation: 100 for practice, 300 for the test.
+- Writer A (OpenAI Codex) wrote the practice batch and half of the test. Writer B (Google Antigravity) wrote the other half. Neither saw the keyword list or knew the methods. The two batches were given different situations.
+- About 40 of the 100 practice messages and 60 of the 300 test messages are meant to be urgent. One in five is a choice, not a real-life share.
+- Fixed in advance: about 4 in 10 urgent messages are calm, and some messages that can wait are furious or mention a danger that is already over.
+- The message followed on the page is chosen before any method scores the test, and stays whatever the result.
+
+## Labels
+
+Labels are given without seeing the writer's intention. Until the author has labelled the messages, two AI readers label them separately and a third settles the differences. The page and the README say whose labels are in use.
+
+## Methods
+
+1. **Order of arrival.** No tool.
+2. **Word list.** Most hits first. May be improved on the practice batch.
+3. **2023 question: “What is the sentiment?”** Most negative first. Asked to the same local model as method 5.
+4. **Small classifier.** Word counts and logistic regression, trained on the 100 practice labels only.
+5. **2026 question: “Does someone need help now?”** A free decision model running on a laptop, GLiNER2.5-multi-Decide.
+
+At most three wordings are tried per model question, on the practice batch only. Ties keep the order of arrival.
+
+## Measure
+
+**Messages ahead:** for an urgent message, how many messages that can wait are placed before it, on average. Lower is better.
+
+Four comparisons are planned, all for method 5: against methods 1, 2, 3 and 4. A winner is named only if a paired bootstrap over the 300 messages (10,000 draws, 98.75% interval) excludes zero, and if the order of the two methods is the same for both writers. Otherwise: no proven difference.
+
+Also shown, never used to pick a winner: messages to read before 9 in 10 urgent ones have been seen, urgent messages still unread after a given number, results without the calm urgent and the furious messages, time per message, and whether ten runs give the same answer.
+
+## Stops
+
+- On the first 60 practice messages: stop if method 5 places more than 6 of 30 waiting messages ahead of an urgent one on average (chance gives 15), or if the word list is nearly perfect (1 or fewer).
+- On the 100 practice messages: stop if method 5 is not ahead of the word list.
+- The test is scored once. No wording, list or setting changes afterwards.
