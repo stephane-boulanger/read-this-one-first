@@ -444,11 +444,11 @@ $("en").textContent = followed.en;
 $("fr").textContent = followed.fr;
 $("keynow").textContent = `${urgent.size} need help now`;
 $("keywait").textContent = `${total - urgent.size} can wait`;
-const provisional = summary.labels_by === "provisional";
-$("labels").textContent = $("labels2").textContent = provisional ? "Labels in use: AI readers, waiting for the author's" : "";
+const byAI = summary.labels_by === "ai_readers";
+$("labels").textContent = $("labels2").textContent = byAI ? "Labels in use: two AI readers" : "";
 const since = (now) => { const part = messages.filter((m) => urgent.has(m.id) === now); return Math.round(100 * part.filter((m) => m.fr.toLowerCase().includes("depuis")).length / part.length); };
 $("clues").innerHTML = `The messages are fictional and give clues away: <i lang="fr">depuis</i> (since) is in ${since(true)}% of the messages that need help now and ${since(false)}% of the others, and urgent messages are longer. Real ones will be harder to sort.`;
-$("who").textContent = provisional ? "AI readers decided who needs help now. A person may disagree." : "One person decided who needs help now. Another may disagree.";
+$("who").textContent = byAI ? "AI readers decided who needs help now. A person may disagree." : "One person decided who needs help now. Another may disagree.";
 
 const againstFeel = summary.comparisons.find((c) => c.against === "feel").winner;
 $("line").textContent = againstFeel === "help" ? "In 2023 I asked how people felt. I should have asked who needs help now."

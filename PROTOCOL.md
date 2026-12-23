@@ -58,3 +58,4 @@ Also shown, never used to pick a winner: messages to read before 9 in 10 urgent 
 - The test was scored once, on the labels of the two AI readers.
 - `src/explore.py` was written after the results, to understand why the small classifier is so far ahead. It changes no method and names no winner.
 - The time per message was measured on a laptop that was busy with other work.
+- The labels of the two AI readers stay in use: labelling 400 messages by hand was too long for the author. The author labelled the first 12 practice messages and gave the same 12 answers. Two of them had been quoted as examples in the instructions, so only 10 count. No test message was checked by hand.

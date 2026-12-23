@@ -47,9 +47,9 @@ urgent one. Lower is better.
 
 - The [rules](PROTOCOL.md) were written before the test was scored, and the test was scored once.
 - Two AI writers wrote the messages. Neither is one of the methods compared.
-- Labels are provisional: two AI readers labelled every message separately, without seeing what the writer intended, and
-  agreed on all 400. That shows how clear these messages are: real ones would be harder. The author's own labels will
-  replace them.
+- Labels come from two AI readers. They labelled every message separately, without seeing what the writer intended, and
+  agreed on all 400. That shows how clear these messages are: real ones would be harder. The author labelled only ten
+  practice messages by hand and agreed on all ten, which is too few to prove the labels right.
 - The word list and the wording of each question were chosen on 100 labelled practice messages, never on the test. With
   no labelled messages to choose them on, expect worse results than in the table.
 - A second, separate calculation in the tests finds the same table.

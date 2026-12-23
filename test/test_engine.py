@@ -90,7 +90,7 @@ def fake_data():
     rng.shuffle(messages)
     scores["meta"] = {"ms_per_message": {"arrival": 0, "words": 0.1, "feel": 50, "small": 0.4, "help": 50},
                       "stability": {"messages": 30, "runs": 10, "changed": 0}}
-    return messages, {"by": "provisional", "read_now": read_now}, kinds, scores, "t004"
+    return messages, {"by": "ai_readers", "read_now": read_now}, kinds, scores, "t004"
 
 
 def real_data():
