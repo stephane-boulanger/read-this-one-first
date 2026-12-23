@@ -71,6 +71,8 @@ question all 60.**
 - One urgent message in five is a choice, not a real-life share.
 - The order among the 60 is not tested: Claude puts someone with trouble breathing 57th.
 - Asked ten times, Claude changed its 2026 score on 22 of 30 messages, by at most 7 points.
+- Vague messages can fool Claude. In four tries outside the test, *Je suis seul sur le quai et il neige* (I am alone on the
+  platform and it is snowing) got 25 to 35 out of 100.
 - The laptop model is not proven better than a word list. With the 2026 question, it puts a blind passenger, alone on a
   snowy platform, 269th.
 - No train company has used this. Trick messages were not tested.
@@ -91,7 +93,7 @@ Try your own message (sent to Anthropic, about $0.0001):
 ```bash
 pip install -r requirements-claude.txt
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-python src/claude.py --try "Je suis seul sur le quai et il neige."
+python src/claude.py --try "Je suis en fauteuil roulant sur le quai et l'ascenseur est en panne."
 ```
 
 ## Where it comes from
