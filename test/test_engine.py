@@ -116,7 +116,7 @@ def fake_data():
     """Fictional numbers with many ties: 20 practice and 80 test messages."""
     rng = random.Random(7)
     messages, read_now, kinds = [], {}, {}
-    scores = {name: {} for name in ("words", "feel", "small", "help")}
+    scores = {name: {} for name in ("words", "feel", "small", "help", "claude_feel", "claude_help")}
     for batch, size in (("practice", 20), ("test", 80)):
         for n in range(1, size + 1):
             i = f"{batch[0]}{n:03}"
@@ -127,19 +127,21 @@ def fake_data():
             for strength, name in enumerate(scores):
                 scores[name][i] = rng.randint(0, 6) + strength * read_now[i]
     rng.shuffle(messages)
-    scores["meta"] = {"ms_per_message": {"arrival": 0, "words": 0.1, "feel": 50, "small": 0.4, "help": 50},
-                      "stability": {"messages": 30, "runs": 10, "changed": 0}}
+    scores["meta"] = {"ms_per_message": {"arrival": 0, "words": 0.1, "feel": 50, "small": 0.4, "help": 50, "claude_feel": 800,
+                                         "claude_help": 800},
+                      "stability": {"messages": 30, "runs": 10, "changed": 0}, "claude": {"model": "fake"}}
     return messages, {"by": "ai_readers", "read_now": read_now}, kinds, scores, "t004"
 
 
 def real_data():
-    names = ("data/messages.json", "data/labels.json", "data/kinds.json", "results/scores.json",
-             "data/followed.json", "results/summary.json")
+    names = ("data/messages.json", "data/labels.json", "data/kinds.json", "data/followed.json",
+             "results/summary.json", "results/scores.json", "results/claude.json")
     missing = [name for name in names if not (ROOT / name).exists()]
     if missing:
         pytest.skip(f"no real data yet: {', '.join(missing)}")
-    *data, followed, summary = (json.loads((ROOT / name).read_text()) for name in names)
-    return *data, followed["id"], summary
+    read = lambda name: json.loads((ROOT / name).read_text())
+    messages, labels, kinds, followed, summary = (read(name) for name in names[:5])
+    return messages, labels, kinds, evaluate.load_scores(read), followed["id"], summary
 
 
 def slow_ahead(ids_urgent, ids_waiting, value, arrival):
@@ -170,7 +172,7 @@ def test_summary_equals_a_slow_second_calculation(source):
     assert summary["followed"] == followed
     assert summary["labels_by"] == labels["by"]
     assert summary["stability"] == scores["meta"]["stability"]
-    assert [m["id"] for m in summary["methods"]] == ["arrival", "words", "feel", "small", "help"]
+    assert [m["id"] for m in summary["methods"]] == ["arrival", "words", "feel", "small", "help", "claude_feel", "claude_help"]
 
     exact = {}
     for method in summary["methods"]:
@@ -194,17 +196,20 @@ def test_summary_equals_a_slow_second_calculation(source):
         assert method["ahead_without_calm_and_furious"] == pytest.approx(louder, abs=0.051)
 
     rng = np.random.default_rng(99)
+    assert [(c["method"], c["against"]) for c in summary["comparisons"]] == [
+        ("help", "arrival"), ("help", "words"), ("help", "feel"), ("help", "small"),
+        ("claude_help", "claude_feel"), ("claude_help", "help"), ("claude_help", "small")]
     for comparison in summary["comparisons"]:
-        name = comparison["against"]
-        gap = exact[name][0] - exact["help"][0]
+        name, method = comparison["against"], comparison["method"]
+        gap = exact[name][0] - exact[method][0]
         assert comparison["gap"] == pytest.approx(gap, abs=0.051)
-        signs = [exact[name][1][w] - exact["help"][1][w] for w in "AB"]
+        signs = [exact[name][1][w] - exact[method][1][w] for w in "AB"]
         same = min(signs) > 0 or max(signs) < 0
         assert comparison["same_for_both_writers"] == same
 
         def later(value):
             return np.array([[(value[w], -arrival[w]) > (value[u], -arrival[u]) for w in waiting] for u in urgent], int)
-        table = later(scores[name]) - later(scores["help"])
+        table = later(scores[name]) - later(scores[method])
         gaps = [table[rng.integers(len(urgent), size=len(urgent))][:, rng.integers(len(waiting), size=len(waiting))]
                 .sum() / len(urgent) for _ in range(10_000)]
         low, high = np.percentile(gaps, [0.625, 99.375])
@@ -212,10 +217,17 @@ def test_summary_equals_a_slow_second_calculation(source):
         assert comparison["low"] == pytest.approx(low, abs=margin)
         assert comparison["high"] == pytest.approx(high, abs=margin)
         if low > margin or high < -margin or low < -margin < margin < high:
-            expected = None if not same else "help" if low > 0 else name if high < 0 else None
+            expected = None if not same else method if low > 0 else name if high < 0 else None
             assert comparison["winner"] == expected
 
 
 def test_word_scores_come_from_the_current_list():
     messages, _, _, scores, _, _ = real_data()
     assert scores["words"] == {m["id"]: hits(m["fr"]) for m in messages}
+
+
+def test_claude_scores_come_from_the_recorded_answers():
+    read = lambda name: json.loads((ROOT / name).read_text())
+    recorded, answers = read("results/claude.json"), read("results/claude-answers.json")
+    test = sorted((m for m in read("data/messages.json") if m["batch"] == "test"), key=lambda m: m["n"])
+    assert recorded == claude.results(answers, [m["id"] for m in test[::10]])

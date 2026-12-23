@@ -42,14 +42,14 @@ def ask(client, question, text):
 
 
 def ask_all(client, jobs, answers, save, max_dollars):
-    """Ask each (key, question, text) not answered yet, eight at a time. A saved answer is never asked again."""
+    """Ask each (key, question, text) not answered yet, sixteen at a time. A saved answer is never asked again."""
     todo = [job for job in jobs if job[0] not in answers]
-    for start in range(0, len(todo), 8):
+    for start in range(0, len(todo), 16):
         spent = sum(a["dollars"] for a in answers.values())
         if spent >= max_dollars:
             raise SystemExit(f"Stopped at ${spent:.3f}: the limit is ${max_dollars}.")
-        group = todo[start:start + 8]
-        with ThreadPoolExecutor(8) as pool:
+        group = todo[start:start + 16]
+        with ThreadPoolExecutor(16) as pool:
             for (key, *_), (score, dollars, ms) in zip(group, pool.map(lambda job: ask(client, *job[1:]), group)):
                 answers[key] = {"score": score, "dollars": dollars, "ms": round(ms)}
         save()

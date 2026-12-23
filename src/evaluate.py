@@ -6,7 +6,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-METHODS = ("arrival", "words", "feel", "small", "help")
+METHODS = ("arrival", "words", "feel", "small", "help", "claude_feel", "claude_help")
+PLANNED = {"help": ("arrival", "words", "feel", "small"),  # who is compared, and against whom: see PROTOCOL.md
+           "claude_help": ("claude_feel", "help", "small")}
 DRAWS = 10_000
 SEED = 20261223
 TAIL = (1 - 0.9875) / 2
@@ -56,6 +58,14 @@ def read_for_9_in_10(order, read_now):
     return ranks[int(np.ceil(0.9 * len(ranks))) - 1]
 
 
+def load_scores(read):
+    """The scores of the local methods and of Claude, together."""
+    scores, claude = read("results/scores.json"), read("results/claude.json")
+    meta = scores["meta"] | {"claude": claude["meta"]}
+    meta["ms_per_message"] = meta["ms_per_message"] | claude["meta"]["ms_per_message"]
+    return {**scores, **claude, "meta": meta}
+
+
 def summarize(messages, labels, kinds, scores, followed):
     messages = sorted((m for m in messages if m["batch"] == "test"), key=lambda m: m["n"])
     read_now = {m["id"]: labels["read_now"][m["id"]] for m in messages}
@@ -86,14 +96,14 @@ def summarize(messages, labels, kinds, scores, followed):
         })
 
     comparisons = []
-    help_table = before(orders["help"], urgent, waiting)
-    for name in METHODS[:-1]:
-        difference = before(orders[name], urgent, waiting) - help_table
+    for method, name in ((method, name) for method in PLANNED for name in PLANNED[method]):
+        difference = before(orders[name], urgent, waiting) - before(orders[method], urgent, waiting)
         low, high = interval(difference)
-        a, b = (by_writer[name][w] - by_writer["help"][w] for w in ("A", "B"))
+        a, b = (by_writer[name][w] - by_writer[method][w] for w in ("A", "B"))
         same = bool(a * b > 0)
-        winner = "help" if low > 0 else name if high < 0 else None
+        winner = method if low > 0 else name if high < 0 else None
         comparisons.append({
+            "method": method,
             "against": name,
             "gap": round(float(difference.sum() / len(urgent)), 1),
             "low": round(float(low), 1),
@@ -103,7 +113,8 @@ def summarize(messages, labels, kinds, scores, followed):
         })
 
     return {"labels_by": labels["by"], "messages": len(messages), "urgent": len(urgent), "followed": followed,
-            "methods": methods, "comparisons": comparisons, "stability": scores["meta"]["stability"]}
+            "methods": methods, "comparisons": comparisons, "stability": scores["meta"]["stability"],
+            "claude": scores["meta"]["claude"]}
 
 
 def main():
@@ -112,12 +123,12 @@ def main():
     root = parser.parse_args().root
     read = lambda name: json.loads((root / name).read_text())
     summary = summarize(read("data/messages.json"), read("data/labels.json"), read("data/kinds.json"),
-                        read("results/scores.json"), read("data/followed.json")["id"])
+                        load_scores(read), read("data/followed.json")["id"])
     (root / "results/summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     for m in summary["methods"]:
-        print(f'{m["id"]:8} {m["ahead"]:6} waiting messages ahead of an urgent one')
+        print(f'{m["id"]:12} {m["ahead"]:6} waiting messages ahead of an urgent one')
     for c in summary["comparisons"]:
-        print(f'help against {c["against"]:8} gap {c["gap"]} [{c["low"]}, {c["high"]}] winner: {c["winner"]}')
+        print(f'{c["method"]} against {c["against"]}: gap {c["gap"]} [{c["low"]}, {c["high"]}] winner: {c["winner"]}')
 
 
 if __name__ == "__main__":
