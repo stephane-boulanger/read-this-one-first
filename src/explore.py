@@ -10,7 +10,7 @@ DRAWS = 20
 
 
 def main():
-    read = lambda name: json.loads((ROOT / name).read_text())
+    read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
     messages = sorted(read("data/messages.json"), key=lambda m: m["n"])
     read_now = read("data/labels.json")["read_now"]
     practice = [m for m in messages if m["batch"] == "practice"]

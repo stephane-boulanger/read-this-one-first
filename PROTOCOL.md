@@ -70,3 +70,27 @@ The results of the five methods above were already known. Messages, labels and w
 - Three comparisons are planned, all for method 7: against method 6 (same model, 2023 question), against method 5 (same question, small local model) and against method 4 (small classifier). Same rule as above to name a winner.
 - Both AI readers who labelled the messages were Claude Opus 5.6, from the same family as Claude Haiku. They could share the same blind spots. One check limits this: the 400 labels are also what the two writers, which are not Claude models, meant each message to be.
 - The test is asked once, and the result is published whatever it is. Spending stops at $0.50.
+
+## Added on 23 December 2026, after Claude Haiku's test
+
+- The 300 test messages were asked once per question. No message was left without an answer. The 1,070 calls cost $0.045 in total: 200 for the practice batch, 600 for the test, 270 to repeat the 2026 question. On the test, one question costs $0.042 per 1,000 messages and takes 0.8 seconds per message on average.
+- Method 6 (2023 question): 31.6 messages ahead, 33 of the 60 urgent messages in the first 60. Method 7 (2026 question): 0 messages ahead, 60 of 60.
+- Method 7 is named the winner of its three comparisons. Against method 6, the gap is 31.6 messages (interval: 20.5 to 44.6). Against method 5, 27.2 (14.0 to 42.9). Against method 4, 1.9 (0.03 to 5.9).
+- The win against method 4, the small classifier, is weak. The interval almost touches zero, and it could not go below: no method can be ahead of a perfect order. For the messages of writer B, the small classifier is only 0.2 behind.
+- A perfect score also means that this test is too easy for method 7. The lowest score of an urgent message is 78, the highest score of a message that can wait is 35. These messages are fictional and clear. The result is not a promise about real ones.
+- The whole gap between methods 6 and 7 comes from calm urgent messages and furious messages that can wait. Without them, both have 0 messages ahead.
+- Stability: method 7 was asked ten times about the same 30 messages. The score changed on 22 of them, by at most 7 points out of 100. In all these runs, the 5 urgent messages stayed at 88 or more and the 25 others at 15 or less.
+- Method 6 against method 5 was not planned, so no winner is named between them.
+
+## Added on 23 December 2026, after a review of the page, the README and the code
+
+No message, label, score or winner changes. These points were missing.
+
+- The 2026 question is almost the same sentence as the definition of "read now" above. It asks for exactly what the test measures, and the 2023 question does not. The gap between them shows that asking for what you need works better than asking about feelings. It does not show that a model finds the right rule alone.
+- The writers received the same definition, and exact numbers for each group of 50 messages. In the test, for each group: 4 calm urgent messages, 6 plain urgent ones, 10 furious ones that can wait, 6 about a danger that is over, 24 plain ones that can wait.
+- For the calm urgent messages, the writers were told to use no word such as "urgent", "au secours" or "SOS". These words are on the word list, so this makes the test harder for the word list.
+- The match between the labels and what the writers meant shows that the messages are clear. It does not show that the labels are right, because everyone used the same rule.
+- Messages to read before 9 in 10 urgent ones have been seen: order of arrival 274, laptop model 152 (2023 question) and 150 (2026 question), Claude Haiku 115 (2023 question) and 54 (2026 question), word list 108, small classifier 54. The best possible is 54.
+- The measure does not check the order among the 60 urgent messages. Claude Haiku with the 2026 question puts the followed passenger 57th, the small classifier 24th.
+- Another clue, found by `src/explore.py`: the train number 101 is in 45% of the urgent messages of the test and 6% of the others.
+- Both stability checks repeat the 2026 question only. The 2023 question was asked once per message.

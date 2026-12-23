@@ -74,6 +74,16 @@ def test_the_test_is_scored_once(tmp_path, monkeypatch):
         with pytest.raises(SystemExit, match="scored once"):
             score.main()
 
+    (tmp_path / "results/claude.json").write_text("{}")
+    monkeypatch.setattr(claude, "ROOT", tmp_path)
+    monkeypatch.setitem(sys.modules, "anthropic", None)  # nothing here can reach the API
+    monkeypatch.setattr(sys, "argv", ["claude.py", "--test"])
+    with pytest.raises(SystemExit, match="scored once"):
+        claude.main()
+    monkeypatch.setattr(sys, "argv", ["claude.py", "--try", ""])
+    with pytest.raises(SystemExit, match="2"):
+        claude.main()
+
 
 class FakeClaude:
     """Answers with the number written in the message, and keeps every request."""
@@ -83,6 +93,8 @@ class FakeClaude:
     def create(self, **request):
         self.requests.append(request)
         number = request["messages"][0]["content"].split("\n")[1]
+        if number == "no network":
+            raise ConnectionError
         content = [Box(type="thinking", thinking=""), Box(type="text", text=json.dumps({"score": int(number)}))]
         return Box(stop_reason=self.stop_reason, usage=Box(input_tokens=1000, output_tokens=100), content=content)
 
@@ -92,6 +104,7 @@ def test_claude_reads_the_message_and_counts_the_cost():
     score_, dollars, _ = claude.ask(client, "claude_help", "42")
     assert score_ == 42 and dollars == pytest.approx(0.00015)
     assert client.requests[0]["model"] == "claude-haiku-5-5"
+    assert client.requests[0]["output_config"] == {"effort": "low", "format": {"type": "json_schema", "schema": claude.SCHEMA}}
     assert score.WORDINGS["help"][score.CHOSEN["help"]][0] in client.requests[0]["messages"][0]["content"]
     assert score.WORDINGS["feel"][score.CHOSEN["feel"]][0] in claude.QUESTIONS["claude_feel"]
 
@@ -110,6 +123,15 @@ def test_claude_is_never_asked_twice_and_stops_at_the_limit():
     assert [answers[key]["score"] for key, *_ in jobs] == list(range(20))
     with pytest.raises(SystemExit, match="limit"):
         claude.ask_all(FakeClaude(), jobs, {}, lambda: None, 0.001)
+
+
+def test_a_failed_call_does_not_lose_the_answers_already_paid_for():
+    client, answers, saved = FakeClaude(), {}, []
+    jobs = [(f"claude_help/t{n:03}/0", "claude_help", str(n)) for n in range(15)]
+    jobs.append(("claude_help/t015/0", "claude_help", "no network"))
+    with pytest.raises(ConnectionError):
+        claude.ask_all(client, jobs, answers, lambda: saved.append(len(answers)), 1)
+    assert saved == [15] and len(client.requests) == 16
 
 
 def fake_data():
@@ -139,7 +161,7 @@ def real_data():
     missing = [name for name in names if not (ROOT / name).exists()]
     if missing:
         pytest.skip(f"no real data yet: {', '.join(missing)}")
-    read = lambda name: json.loads((ROOT / name).read_text())
+    read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
     messages, labels, kinds, followed, summary = (read(name) for name in names[:5])
     return messages, labels, kinds, evaluate.load_scores(read), followed["id"], summary
 
@@ -227,7 +249,7 @@ def test_word_scores_come_from_the_current_list():
 
 
 def test_claude_scores_come_from_the_recorded_answers():
-    read = lambda name: json.loads((ROOT / name).read_text())
+    read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
     recorded, answers = read("results/claude.json"), read("results/claude-answers.json")
     test = sorted((m for m in read("data/messages.json") if m["batch"] == "test"), key=lambda m: m["n"])
     assert recorded == claude.results(answers, [m["id"] for m in test[::10]])

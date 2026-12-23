@@ -5,87 +5,100 @@
 
 **Snow stops the night trains and 300 messages are waiting. Which one do you read first?**
 
-In 2023 I asked a language model how customers felt. The better question is who needs help now. This project asks both
-questions about the same 300 messages, and measures what changes. All messages and the company are fictional.
+In 2023 I asked a language model how customers felt. The better question is who needs help now. This project compares
+both. The messages and the company are fictional.
 
 [**Live demo**](https://stephane-boulanger.github.io/read-this-one-first/) · [How it was tested](PROTOCOL.md)
 
-![The 300 windows of a night train change place: by feeling, by need for help, then with 100 labelled examples the lit windows gather at the front](docs/demo.gif)
+![The windows of a night train change place, and the lit ones, people who need help, gather at the front](docs/demo.gif)
 
 ## Result
 
-Of 300 messages, 60 need help now. **Messages ahead** is the average number of messages that can wait placed in front of an
-urgent one. Lower is better.
+**Same AI, same messages. Read the first 60: the 2023 question reaches 33 of the 60 people who need help, the 2026
+question all 60.**
 
-| Reading order | Messages ahead | Urgent messages seen in the first 60 |
+2023: *How does this passenger feel?* 2026: *Is someone at risk, or still stuck and in need of help today?*
+
+**Messages ahead**: how many that can wait come before an urgent one, on average. Lower is better.
+
+| Reading order | Messages ahead | Urgent in the first 60 |
 |---|--:|--:|
-| Order of arrival | 133 | 9 of 60 |
-| 2023 question: how does this passenger feel? | 51 | 25 of 60 |
-| 2026 question: does someone need help now? | 27 | 41 of 60 |
-| Word list, no model | 22 | 39 of 60 |
-| Small classifier, 100 labelled examples | 1.9 | 56 of 60 |
+| **Claude Haiku, 2026 question** | **0** | **60** |
+| Small classifier, 100 labels | 1.9 | 56 |
+| Word list | 22 | 39 |
+| Laptop model, 2026 question | 27 | 41 |
+| Claude Haiku, 2023 question | 32 | 33 |
+| Laptop model, 2023 question | 51 | 25 |
+| Order of arrival | 133 | 9 |
 
-- **The question matters.** Same model, same messages: the 2026 question puts 24 fewer messages in front of an urgent one
-  than the 2023 question does (98.75% interval: 10 to 37).
-- **Most of that gain comes from tone.** By design, 24 of the 60 urgent messages are calm and 60 of the 240 others are
-  furious. Without them the two questions are close: 13 messages ahead for 2023, 8 for 2026. Both also leave some people
-  far down: to see 9 in 10 urgent messages, you must read 150 messages with the 2026 question, 152 with the 2023 one.
-- **The AI model is not the best tool here.** It does no better than a word list (no proven difference). A small
-  classifier trained on 100 labelled messages is far ahead of the model (interval: 11 to 42 fewer messages ahead).
-- **How many labels?** Explored after the test: with about 20, the small classifier is level with the model; with 40, it
-  is well ahead.
+- **The question matters.** With the 2026 question: 32 fewer messages ahead with Claude (likely range, a 98.75%
+  interval: 21 to 45), 24 fewer with the laptop model (10 to 37). But the laptop model needs as many messages to reach 9
+  in 10 urgent ones: 150, against 152.
+- **The 2026 question has an advantage.** It is almost the rule used to write and label the messages: it asks for what
+  this test measures.
+- **The gain comes from tone, all of it with Claude.** By design, 24 urgent messages are calm and 60 others furious.
+  Without them, Claude gives 0 with both questions, the laptop model 13 (2023) and 8 (2026).
+- **A perfect score also means the test is too easy for Claude.** Two Claude readers labelled it. It promises nothing
+  about real messages.
+- **The small classifier is almost as good.** Claude wins by the written rule, but only just (0.03 to 5.9): a score of 0
+  cannot lose.
+- **Which to use here?** With 100 labelled messages (marked urgent or not): the small classifier, free, on your
+  computer. With none: Claude, but messages go to Anthropic, and I did choose the questions on 100 labelled ones.
 
 ## How it works
 
-1. A free decision model, [GLiNER2.5-multi-Decide](https://huggingface.co/fastino/GLiNER2.5-multi-Decide), runs on a
-   laptop. It writes no text: it gives a score to each of a few fixed answers.
-   The 2026 question in full: *Is someone at risk, or still stuck and in need of help today?*
-2. The score only changes the reading order. Nothing is hidden or answered automatically.
-3. The page replays recorded scores: no server, no key, no tracking.
+1. Claude Haiku 5.5, through the Anthropic SDK, scores each message from 0 to 100: about $0.04 per 1,000 messages and
+   0.8 seconds each, for one question.
+2. The free model, [GLiNER2.5-multi-Decide](https://huggingface.co/fastino/GLiNER2.5-multi-Decide), runs on a laptop.
+   The small classifier only counts words.
+3. The page replays recorded answers: no key, no API call.
 
 ## How it was tested
 
-- The [rules](PROTOCOL.md) were written before the test was scored, and the test was scored once.
-- Two AI writers wrote the messages. Neither is one of the methods compared.
-- Labels come from two AI readers. They labelled every message separately, without seeing what the writer intended, and
-  agreed on all 400. That shows how clear these messages are: real ones would be harder. The author labelled only ten
-  practice messages by hand and agreed on all ten, which is too few to prove the labels right.
-- The word list and the wording of each question were chosen on 100 labelled practice messages, never on the test. With
-  no labelled messages to choose them on, expect worse results than in the table.
-- A second, separate calculation in the tests finds the same table.
+- Each test was scored once, with [rules](PROTOCOL.md) written before. The three comparisons with Claude were added once
+  the other results were known.
+- OpenAI Codex and Google Antigravity wrote the messages. Two AI readers labelled them, without seeing what the writers
+  meant, and agreed on all 400. Both are Claude Opus 5.6, the same family as Claude Haiku: they could share blind spots.
+- The labels match what the writers meant, but all had the same rule: this shows clear messages, not correct labels. I
+  checked only ten by hand.
+- The word list and questions were chosen on the 100 practice messages, and the small classifier learned from them. On
+  another night, expect worse results.
 
 ## Limits
 
-- Fictional messages are easier to sort than real ones, and contain clues. The French word *depuis* (since) is in 53% of the
-  urgent ones and 4% of the others. Urgent ones are also longer: sorting by length alone gives 41 messages ahead, no worse
-  than the 2023 question.
-- Practice and test describe the same night, which may help the small classifier.
-- One message in five is urgent here. That is a choice, not a real-life share.
-- No train company has used this. Messages written to trick the model were not tested.
-- The 2026 question still makes serious mistakes. It places a blind passenger left alone on a snowy platform 269th of 300.
+- Messages contain clues: *depuis* (since) is in 53% of urgent ones and 4% of the others, train number 101 in 45% and
+  6%. Sorting by length alone gives 41 ahead.
+- One urgent message in five is a choice, not a real-life share.
+- The order among the 60 is not tested: Claude puts someone with trouble breathing 57th.
+- Asked ten times, Claude changed its 2026 score on 22 of 30 messages, by at most 7 points.
+- The laptop model is not proven better than a word list. With the 2026 question, it puts a blind passenger, alone on a
+  snowy platform, 269th.
+- No train company has used this. Trick messages were not tested.
 
 ## Run it
 
-You need Python 3.12 or later.
+With Python 3.12 or later:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-test.txt
-python -m pytest -q test                       # tests, no model
-python src/evaluate.py && python src/page.py   # numbers and page, from recorded scores
+python -m pytest -q test
+python src/evaluate.py && python src/page.py
 ```
 
-`python src/explore.py` prints the figures explored after the test. To score the messages again, install
-`requirements.txt`, delete `results/scores.json`, then run `python src/score.py --practice` and `python src/score.py --test`
-(downloads the model, 1.2 GB).
+Try your own message (sent to Anthropic, about $0.0001):
+
+```bash
+pip install -r requirements-claude.txt
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+python src/claude.py --try "Je suis seul sur le quai et il neige."
+```
 
 ## Where it comes from
 
 I started this idea in 2023 as a personal project, while I was working at SNCF Connect: paste a customer comment, get one
-word back, its sentiment. This version is rebuilt from scratch with fictional data. Nothing in it comes from SNCF Connect.
+word back, its sentiment. This version is rebuilt from scratch with fictional data; nothing in it comes from there.
 AI agents wrote the code; I set the question, the rules and the limits.
 
 Same fictional company: [an agent that tests a survey before it is sent](https://github.com/stephane-boulanger/survey-test-agent).
 More advanced: [an agent that investigates hotel reviews](https://github.com/stephane-boulanger/guest-feedback-insights).
-
-[MIT license](LICENSE)

@@ -61,6 +61,8 @@ h1 { font-size: 74px; letter-spacing: -.015em; text-wrap: balance; }
 .ask { display: grid; grid-template-columns: 1fr 290px; column-gap: 32px; align-items: center; margin: 16px 0 24px; }
 .questions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; border: 2px solid var(--mist); border-radius: 10px; overflow: hidden; background: var(--mist); }
 .questions button { min-height: 60px; padding: 8px 12px; border: 0; background: var(--night); font-weight: 600; line-height: 1.2; }
+.questions button small { display: block; margin-bottom: 3px; font-size: 14px; font-weight: 500; text-wrap: balance; color: var(--mist); }
+.questions button[aria-pressed=true] small { color: var(--slate); }
 .questions button:hover { background: var(--body); }
 .questions button[aria-pressed=true] { background: var(--snow); color: var(--ink); }
 .questions button:focus-visible { outline-offset: -7px; }
@@ -68,7 +70,7 @@ h1 { font-size: 74px; letter-spacing: -.015em; text-wrap: balance; }
 .place { white-space: nowrap; order: 1; }
 .place b { font: 700 60px/1 var(--sign); color: var(--lamp); }
 .place span { font-size: 21px; }
-.place small { display: block; font-size: 15px; line-height: 1.3; min-height: 1.3em; color: var(--mist); }
+.place small { display: block; font-size: 15px; line-height: 1.3; color: var(--mist); }
 
 /* The train: one window per message */
 .train { position: relative; }
@@ -104,12 +106,13 @@ h1 { font-size: 74px; letter-spacing: -.015em; text-wrap: balance; }
 .key .done { display: none; }
 .noon ~ .key .done { display: inline-flex; }
 .key .done .window i { background: none; border: 2px solid var(--lamp); }
-.more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; margin-top: 18px; color: var(--mist); font-size: 16px; }
-.more button { min-height: 44px; padding: 0 14px; margin-left: 8px; border: 1px solid var(--mist); border-radius: 8px; background: var(--night); color: var(--snow); }
+.more { margin-top: 16px; color: var(--mist); font-size: 16px; }
+.more button { min-height: 44px; padding: 0 14px; border: 1px solid var(--mist); border-radius: 8px; background: var(--night); color: var(--snow); }
 .more button[aria-pressed=true] { background: var(--snow); color: var(--ink); }
-.labels { font-size: 15px; color: var(--mist); }
 .line { font: 700 34px/1.2 var(--sign); margin: 52px 0 0; text-wrap: balance; }
-.line span { display: block; margin-top: 10px; color: var(--mist); }
+.line span { display: block; margin-top: 10px; font-size: 26px; color: var(--mist); }
+.honest { max-width: 44em; margin-top: 14px; font-size: 20px; text-wrap: pretty; }
+#others { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .noonbox { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; align-items: center; margin-top: 26px; }
 .noonbox label { display: block; font: 700 25px/1.2 var(--sign); text-wrap: balance; }
@@ -131,8 +134,7 @@ input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; backgro
 /* Day */
 .day { padding: 52px 28px 40px; }
 .lead { max-width: 36em; margin: 16px 0 34px; font-size: 20px; }
-.quote { cursor: pointer; }
-.quote button { padding: 3px 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.quote button { display: none; padding: 3px 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 dialog .acts .open { flex: 1 1 auto; }
 footer p + p { margin-top: 10px; }
 .also { max-width: 720px; margin: 22px 0 0; }
@@ -140,15 +142,17 @@ footer p + p { margin-top: 10px; }
 .bar { display: flex; align-items: center; gap: 12px; }
 .bar i { height: 26px; border-radius: 0 4px 4px 0; background: #8ba0ab; min-width: 3px; }
 .bar b { font: 700 24px/1 var(--sign); }
-.help i { background: #d9822b; }
-.name.help { font-weight: 700; }
+.claude_help i { background: #d9822b; }
+.name.claude_help { font-weight: 700; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; margin-top: 72px; }
 .two h2 { font-size: 30px; margin-bottom: 18px; }
 .two ul { list-style: none; padding: 0; }
-.two li { padding: 0 0 16px; }
-#stable { margin-bottom: 16px; }
+.two li { padding: 0 0 12px; }
+#comparisons li { padding: 0 0 5px; }
+.two h3 { font-size: 18px; margin: 14px 0 5px; }
+#stable { margin: 14px 0; }
+summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
 .two li b { font-weight: 700; }
-#labels2 { margin-top: 20px; }
 .fine { font-size: 16px; color: var(--slate); }
 footer { border-top: 1px solid #b7c6cd; margin-top: 60px; padding-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 72px; }
 footer h2 { font-size: 24px; margin-bottom: 10px; }
@@ -162,6 +166,7 @@ dialog .en { font-size: 23px; line-height: 1.4; margin: 14px 0 12px; }
 dialog .fr, dialog .meta { color: var(--slate); }
 dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bottom: -32px; margin: 12px -32px -32px; padding: 12px 32px 32px; background: var(--paper); }
 
+@media (max-width: 1240px) { .questions button { padding: 8px 5px; font-size: 17px; } .questions button small { font-size: 13px; } }
 @media (max-width: 1100px) {
   .top { grid-template-columns: 1fr; row-gap: 20px; }
   .ask { grid-template-columns: 1fr; row-gap: 14px; }
@@ -177,7 +182,9 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .top { row-gap: 12px; }
   h1 { font-size: 43px; }
   .intro { font-size: 16px; line-height: 1.35; margin-top: 6px; }
+  .quote { cursor: pointer; }
   .quote .when { font-size: 14px; }
+  .quote button { display: inline; }
   .quote { padding: 14px 20px 13px 18px; }
   .quote .en { font-size: 17px; line-height: 1.3; margin: 2px 0 5px; }
   .quote .fr { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -190,7 +197,8 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   dialog .acts .open { padding: 8px 10px; }
   .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .questions button { overflow-wrap: anywhere; }
-  .questions button { min-height: 48px; font-size: 15px; padding: 7px 5px; }
+  .questions button { min-height: 48px; font-size: 15px; padding: 7px 3px; }
+  .questions button small { font-size: 13px; margin-bottom: 1px; }
   .car { border-top-width: 2px; border-radius: 4px 4px 2px 2px; }
   .car::before { bottom: -2px; height: 2px; }
   .car::after { bottom: 3px; right: -5px; width: 5px; height: 2px; }
@@ -199,7 +207,9 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .window.followed i { outline-width: 2px; }
   .window.followed::before { font-size: 13px; padding: 2px 5px; bottom: calc(100% + 5px); }
   .key { font-size: 15px; gap: 6px 18px; }
-  .line { font-size: 27px; }
+  .line { font-size: 25px; margin-top: 40px; }
+  .line span { font-size: 21px; }
+  .honest { font-size: 17px; }
   .noonbox { margin-top: 20px; row-gap: 8px; }
   .noonbox label { font-size: 24px; }
   .unread { column-gap: 16px; }
@@ -221,6 +231,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .window.now i { background: Highlight; forced-color-adjust: none; }
   .bar i { border: 1px solid CanvasText; background: CanvasText; forced-color-adjust: none; }
   .questions button[aria-pressed=true], .more button[aria-pressed=true] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .questions button[aria-pressed=true] small { color: HighlightText; }
   #slider { border: 1px solid CanvasText; }
 }
 </style>
@@ -246,15 +257,18 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
       </div>
     </div>
     <div class="ask">
-      <p class="place" aria-live="polite" aria-atomic="true"><b id="place"></b> <span>to read</span> <small id="before"></small></p>
+      <p class="place" aria-live="polite" aria-atomic="true"><b id="reached"></b> <span id="reachedof"></span> <small id="before"></small></p>
       <div class="questions" id="questions" role="group" aria-label="Choose the reading order"></div>
     </div>
     <div class="train" id="train" role="group" aria-label="The train. One window is one message, in reading order from the locomotive. Use the arrow keys to move, Enter to open."></div>
     <div class="key">
-      <span>One window is one message</span>
+      <span>One window, one message. Open any.</span>
       <span><em class="window now"><i></i></em><span id="keynow"></span></span>
       <span><em class="window"><i></i></em><span id="keywait"></span></span>
       <span class="done"><em class="window now"><i></i></em>read by noon</span>
+    </div>
+    <div class="more">
+      <span id="others" role="group" aria-label="Also tested">Also tested:</span>
     </div>
     <section class="noonbox">
       <div>
@@ -269,10 +283,8 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
       </div>
     </section>
     <p class="line" id="line"></p>
-    <div class="more">
-      <span>Also tested: <button id="words" value="words">Word list</button></span>
-      <span class="labels" id="labels"></span>
-    </div>
+    <p class="honest" id="asked"></p>
+    <p class="honest" id="honest"></p>
   </div>
   <svg class="drift" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#eef3f4" d="M0 34C170 4 330 8 520 30s330 26 480 6 200-22 280-12v36H0z"/></svg>
 </div>
@@ -282,38 +294,41 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   <p class="lead" id="lead"></p>
   <div class="bars" id="bars"></div>
   <p class="also" id="also"></p>
-  <p class="fine" id="labels2"></p>
   <div class="two">
     <section>
       <h2>Is the 2026 question better on these messages?</h2>
-      <ul id="comparisons"></ul>
+      <p id="answer"></p>
+      <details>
+        <summary>Show the seven comparisons</summary>
+        <div id="comparisons"></div>
+        <p class="fine" id="proven"></p>
+      </details>
       <p id="stable"></p>
-  <p class="fine">Two AI writers wrote the fictional messages. Four comparisons were planned. A difference is called proven when it is very unlikely to be chance (its 98.75% interval excludes zero) and the order is the same on each writer’s messages.</p>
+      <p>To use Claude, you send every message to Anthropic. The other methods stay on your computer.</p>
     </section>
     <section>
       <h2>What this does not show</h2>
       <ul>
         <li id="clues"></li>
-        <li>About one message in five needs help now. That share is a choice, not a real-life figure.</li>
         <li id="who"></li>
-        <li>No train company has tested it.</li>
-        <li>Phone calls and requests to staff on board are not covered.</li>
-        <li>Tricky text hidden inside a message was not tested.</li>
+        <li id="night"></li>
+        <li id="share"></li>
+        <li>No train company has tested it. Phone calls, requests on board and messages written to trick the AI are not covered.</li>
       </ul>
     </section>
   </div>
   <footer>
     <section>
       <h2>How it works</h2>
-      <p>A free model on a laptop answers one question about each message: the 2023 one or the 2026 one.</p>
-      <p>The small classifier does not use that model. It counts words, and learned from 100 other labelled messages from the same night.</p>
-      <p>The scores set the reading order. Every message is still read in the end.</p>
-      <p>The rules, and the passenger you follow, were chosen before the test was scored.</p>
+      <p id="how"></p>
+      <p id="learned"></p>
+      <p>Claude was added once the other results were known: same questions, rules written before its first call.</p>
     </section>
     <section>
+      <p>Every message is still read: scores only set the order. This page replays recorded answers. It has no key and never calls the API.</p>
       <p>All messages and the company are fictional. English translations are automatic.</p>
       <p>Stéphane Boulanger</p>
-      <p><a href="https://github.com/stephane-boulanger/read-this-one-first">Code and data</a><a href="https://github.com/stephane-boulanger/read-this-one-first/blob/main/PROTOCOL.md">Rules written before the results</a></p>
+      <p><a href="https://github.com/stephane-boulanger/read-this-one-first">Code and data</a><a href="https://github.com/stephane-boulanger/read-this-one-first/blob/main/PROTOCOL.md">The rules, and when they were written</a></p>
     </section>
   </footer>
 </div>
@@ -331,7 +346,20 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
 const DATA = /*DATA*/null;
 const { messages, summary } = DATA;
 const $ = (id) => document.getElementById(id);
-const NAMES = { arrival: "Order of arrival", feel: "AI, 2023: how do they feel?", help: "AI, 2026: who needs help now?", words: "Word list", small: "Small classifier, 100 labelled examples" };
+const EXAMPLES = 100; /* the practice batch the small classifier learned from */
+const CLAUDE = summary.claude.model.replace(/^claude-(\w)(\w*)-(\d+)-(\d+)$/, (_, a, b, x, y) => `Claude ${a.toUpperCase()}${b} ${x}.${y}`);
+const NAMES = {
+  arrival: "Order of arrival", words: "Word list", small: `Small classifier, ${EXAMPLES} examples`,
+  claude_feel: "Claude, 2023 question: how do they feel?", claude_help: "Claude, 2026 question: who needs help now?",
+  feel: "Free laptop model, 2023 question", help: "Free laptop model, 2026 question",
+};
+/* The four main buttons: a small line, then the label. */
+const MAIN = {
+  arrival: ["No tool", "Order of arrival"],
+  claude_feel: ["Claude, 2023 question", "How do they feel?"],
+  claude_help: ["Same Claude, 2026 question", "Who needs help now?"],
+  small: [`Learned from ${EXAMPLES} examples`, "Small classifier"],
+};
 const CHANNEL = { email: "by email", chat: "by chat", social: "on social media" };
 const urgent = new Set(DATA.urgent);
 const byId = Object.fromEntries(messages.map((m) => [m.id, m]));
@@ -346,7 +374,7 @@ let cols = 50;
 let opened = null;
 
 const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-const inText = (id) => ({ arrival: "order of arrival", words: "the word list", small: "the small classifier trained on 100 examples", feel: "the 2023 question", help: "the 2026 question" })[id];
+const inText = (id) => ({ arrival: "order of arrival", words: "the word list", small: "the small classifier", feel: "the 2023 question", claude_feel: "the 2023 question", help: "the laptop model" })[id];
 const unreadUrgent = (id) => methods[id].order.slice(+slider.value).filter((m) => urgent.has(m));
 
 /* Draw the carriages for this width, then put every window at its place. */
@@ -392,9 +420,9 @@ function update() {
     windows[id].setAttribute("aria-label", `Place ${i + 1}. ${urgent.has(id) ? "Needs help now" : "Can wait"}.${id === summary.followed ? " The passenger you follow." : ""}`);
   });
   windows[summary.followed].dataset.place = ordinal(place);
-  $("place").textContent = ordinal(place);
-  $("before").textContent = `${order.slice(0, urgent.size).filter((id) => urgent.has(id)).length} of the first ${urgent.size} need help now`;
-  document.querySelectorAll("#questions button, #words").forEach((b) => b.setAttribute("aria-pressed", b.value === current));
+  $("reached").textContent = methods[current].urgent_in_first_60;
+  $("before").innerHTML = `are in the first ${urgent.size} messages you read<br>This passenger: ${ordinal(place)}. ${order.slice(0, place - 1).filter((id) => !urgent.has(id)).length} ahead can wait`;
+  document.querySelectorAll("#questions button, #others button").forEach((b) => b.setAttribute("aria-pressed", b.value === current));
 
   const left = unreadUrgent(current).length;
   $("capacity").textContent = `${n} of ${total}`;
@@ -402,7 +430,7 @@ function update() {
   slider.style.setProperty("--at", (n / total) * 100 + "%");
   $("unread").textContent = left;
   $("unreadtext").textContent = left === 1 ? "person needs help now and is still unread at noon" : "people need help now and are still unread at noon";
-  $("versus").innerHTML = current === "arrival" ? "in order of arrival. Choose a question above to compare." : `<strong>${unreadUrgent("arrival").length}</strong> in order of arrival`;
+  $("versus").innerHTML = current === "arrival" ? "in order of arrival. Choose another order above to compare." : `<strong>${unreadUrgent("arrival").length}</strong> in order of arrival`;
   $("opennext").disabled = !left;
 }
 
@@ -438,52 +466,62 @@ function next() {
 
 /* Page text that depends on the data */
 const followed = byId[summary.followed];
-$("intro").textContent = `Snow hits a fictional night train company. ${total} messages are waiting this morning. Choose a reading order and see who is read first.`;
+const early = (id) => methods[id].urgent_in_first_60;
+const best = (early("claude_help") === urgent.size ? "all " : "") + early("claude_help");
+$("reachedof").textContent = `of ${urgent.size} calls for help`;
+$("intro").textContent = `After a snow night, a fictional train company has ${total} messages. ${urgent.size} need help now. Read just ${urgent.size}: ask an AI how people feel, you reach ${early("claude_feel")}; ask who needs help, ${best}. Press a button.`;
 $("when").innerHTML = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}. <button>Open the message</button>`;
 $("en").textContent = followed.en;
 $("fr").textContent = followed.fr;
 $("keynow").textContent = `${urgent.size} need help now`;
 $("keywait").textContent = `${total - urgent.size} can wait`;
 const byAI = summary.labels_by === "ai_readers";
-$("labels").textContent = $("labels2").textContent = byAI ? "Labels in use: two AI readers" : "";
-const since = (now) => { const part = messages.filter((m) => urgent.has(m.id) === now); return Math.round(100 * part.filter((m) => m.fr.toLowerCase().includes("depuis")).length / part.length); };
-$("clues").innerHTML = `The messages are fictional and give clues away: <i lang="fr">depuis</i> (since) is in ${since(true)}% of the messages that need help now and ${since(false)}% of the others, and urgent messages are longer. Real ones will be harder to sort.`;
-$("who").textContent = byAI ? "AI readers decided who needs help now. A person may disagree." : "One person decided who needs help now. Another may disagree.";
+const has = (word, now) => { const part = messages.filter((m) => urgent.has(m.id) === now); return Math.round(100 * part.filter((m) => m.fr.toLowerCase().includes(word)).length / part.length); };
+$("clues").innerHTML = `The messages give clues away. <i lang="fr">Depuis</i> (since) is in ${has("depuis", true)}% of the urgent ones and ${has("depuis", false)}% of the others; train number 101, in ${has("101", true)}% and ${has("101", false)}%. Urgent ones are also longer.`;
+$("who").textContent = byAI ? "Both AI readers who labelled the messages are Claude Opus 5.6, the same family as Claude Haiku. They could share blind spots. The labels match what the two AI writers (OpenAI Codex, Google Antigravity) meant, but all had the same rule: this shows clear messages, not correct labels."
+  : "One person decided who needs help now. Another may disagree.";
+$("night").textContent = `The small classifier learned from ${EXAMPLES} messages about the same night, and the questions were chosen on them. On another night, both may do worse.`;
+$("share").textContent = `One message in ${Math.round(total / urgent.size)} needs help now. That share is a choice, not a real-life figure.`;
 
-const againstFeel = summary.comparisons.find((c) => c.against === "feel").winner;
-$("line").textContent = againstFeel === "help" ? "In 2023 I asked how people felt. I should have asked who needs help now."
-  : againstFeel === "feel" ? "In this test, asking how people feel worked better than asking who needs help now."
-  : "Two questions, the same messages. This test shows no proven difference between them.";
+const compared = (method, against) => summary.comparisons.find((c) => c.method === method && c.against === against);
+$("line").innerHTML = compared("claude_help", "claude_feel").winner === "claude_help"
+  ? `Same AI, same messages. Read the first ${urgent.size}: the 2023 question reaches ${early("claude_feel")} of the ${urgent.size} people who need help, the 2026 question ${best}.
+    <span>Claude saw no examples, but I chose the questions on ${EXAMPLES} messages marked “urgent” or “can wait”. A small free classifier that learned from those ${EXAMPLES} reaches ${early("small")}, and nothing leaves your computer.</span>`
+  : "Same AI, same messages, two questions. This test does not prove that the 2026 question is better.";
+$("asked").textContent = `2023: “${DATA.questions.claude_feel}” 2026: “${DATA.questions.claude_help}” The second is almost the rule used to write and label the messages: it asks for exactly what this test measures.`;
+$("honest").textContent = methods.claude_help.ahead === 0 ? `A perfect score also means this test is too easy for Claude: fictional, clear messages, labelled by ${byAI ? "two AI readers that are Claude models too" : "one person"}. Real ones may be harder. The test does not check who is most serious among the ${urgent.size}: the passenger you follow is ${ordinal(methods.claude_help.followed_rank)}.` : "";
 
-if (againstFeel === "help" && summary.comparisons.find((c) => c.against === "small").winner === "small")
-  $("line").insertAdjacentHTML("beforeend", "<span>The surprise: a small classifier that learned from 100 labelled messages did better than the AI model.</span>");
-
-$("lead").textContent = `Think of someone who needs help now. On average, how many messages that can wait are placed ahead of theirs? There are ${total - urgent.size} in the pile. Lower is better.`;
+$("lead").textContent = `For someone who needs help now, how many of the ${total - urgent.size} messages that can wait are placed ahead, on average? Lower is better.`;
+const amount = (n) => (n && Math.abs(n) < 10 ? String(+n.toFixed(1)) : String(Math.round(n))).replace("-", "\u2212");
 const ranked = [...summary.methods].sort((a, b) => a.ahead - b.ahead);
 const longest = Math.max(...ranked.map((m) => m.ahead), 1);
-$("bars").innerHTML = ranked.map((m) => `<div class="name ${m.id}">${NAMES[m.id]}</div><div class="bar ${m.id}"><i style="width:${(m.ahead / longest) * 86}%"></i><b>${m.ahead < 10 ? m.ahead.toFixed(1) : Math.round(m.ahead)}</b></div>`).join("");
+$("bars").innerHTML = ranked.map((m) => `<div class="name ${m.id}">${NAMES[m.id]}</div><div class="bar ${m.id}"><i style="width:${(m.ahead / longest) * 86}%"></i><b>${amount(m.ahead)}</b></div>`).join("");
 
-$("also").textContent = `Most of the gain comes from the calm people in trouble and the furious ones who can wait. Without them, the two questions are closer: ${Math.round(methods.feel.ahead_without_calm_and_furious)} messages ahead for 2023, ${Math.round(methods.help.ahead_without_calm_and_furious)} for 2026. The 2026 question also leaves some people far down: to see 9 in 10 of those who need help now, you must read ${methods.help.read_for_9_in_10} messages, and ${methods.feel.read_for_9_in_10} with the 2023 one.`;
+const calm = (id) => amount(methods[id].ahead_without_calm_and_furious);
+$("also").textContent = `I asked for ${DATA.calm} calm people in trouble and ${DATA.furious} furious ones who can wait. With Claude, the whole gain comes from them: without them, both questions give ${calm("claude_help")} messages ahead. The laptop model gives ${calm("feel")} with the 2023 question and ${calm("help")} with the 2026 one, and with either question you must read about ${methods.help.read_for_9_in_10} messages to reach 9 in 10 urgent ones. With Claude: ${methods.claude_feel.read_for_9_in_10}, then ${methods.claude_help.read_for_9_in_10}.`;
 
-$("comparisons").innerHTML = summary.comparisons.map((c) => {
-  const show = (n) => (Math.abs(n) < 1 ? n.toFixed(1) : String(Math.round(n))).replace("-", "\u2212");
-  const gap = show(Math.abs(c.gap));
-  const range = c.gap < 0 ? `${show(-c.high)} to ${show(-c.low)}` : `${show(c.low)} to ${show(c.high)}`;
-  let text;
-  if (c.winner === "help") text = `<b>Better than ${inText(c.against)}: proven.</b> It places ${gap} fewer waiting messages ahead (interval: ${range}).`;
-  else if (c.winner) text = `<b>Worse than ${inText(c.against)}: proven.</b> It places ${gap} more waiting messages ahead (interval: ${range}).`;
-  else text = `<b>Against ${inText(c.against)}: no proven difference.</b> ${c.low <= 0 && c.high >= 0 ? `The interval, ${show(c.low)} to ${show(c.high)}, includes zero.` : "The order is not the same for both writers."}`;
-  return `<li>${text}</li>`;
-}).join("");
+const compare = (c) => {
+  if (!c.winner) return `<b>Against ${inText(c.against)}:</b> no proven difference (${amount(c.low)} to ${amount(c.high)}).`;
+  const [low, high] = c.gap < 0 ? [-c.high, -c.low] : [c.low, c.high];
+  const text = `${amount(Math.abs(c.gap))} ${c.gap < 0 ? "more" : "fewer"} (${low < 0.5 ? "just above 0" : amount(low)} to ${amount(high)}).`;
+  if (low < 0.5) return `<b>Against ${inText(c.against)}:</b> ${text} Not a clear win: it only just passes our rule, and a score of 0 can never come out behind.`;
+  return `<b>${c.gap < 0 ? "Worse" : "Better"} than ${inText(c.against)}:</b> ${text}`;
+};
+$("comparisons").innerHTML = "<p>Messages that can wait placed ahead. In brackets, the likely range.</p>" + [["claude_help", "Claude, 2026 question"], ["help", "Free laptop model, 2026 question"]]
+  .map(([method, title]) => `<h3>${title}</h3><ul>${summary.comparisons.filter((c) => c.method === method).map((c) => `<li>${compare(c)}</li>`).join("")}</ul>`).join("");
+$("proven").textContent = "Each comparison was planned before its own test. The three with Claude were added once the other results were known. “Better” and “worse” mean the gap is very unlikely to be chance (98.75% interval) and goes the same way for both writers.";
+$("answer").textContent = compared("claude_help", "claude_feel").winner === "claude_help" && compared("help", "feel").winner === "help"
+  ? "Yes, with both models. But the small classifier beats the laptop model, and Claude is not clearly ahead of it." : "Not with both models.";
 
-const { messages: asked, runs, changed } = summary.stability;
-$("stable").textContent = `Asked ${runs} times about the same ${asked} messages, the 2026 question ` +
-  (changed ? `did not always give the same answer: it changed for ${changed} of them.` : "always gave the same answer.");
+const { stability, claude } = summary;
+$("stable").textContent = `Asked the 2026 question ${claude.stability.runs} times about the same ${claude.stability.messages} messages, Claude changed its score on ${claude.stability.changed} of them, by at most ${claude.stability.largest_change} points out of 100. The laptop model ${stability.changed ? `changed its answer on ${stability.changed} of ${stability.messages}` : "never changed"}.`;
+$("how").textContent = `${CLAUDE}, through the Anthropic SDK, gives each message a score for one question. About ${(claude.ms_per_message.claude_help / 1000).toFixed(2)} seconds per message, and $${claude.dollars_per_1000_messages.claude_help.toFixed(2)} per 1,000 messages. A free model on a laptop gets the same questions.`;
+$("learned").textContent = `The small classifier uses neither. It counts words, and learned from ${EXAMPLES} other messages, each marked “urgent” or “can wait”.`;
 
 /* Controls */
-$("questions").innerHTML = ["arrival", "feel", "help", "small"].map((id) => `<button value="${id}">${NAMES[id]}</button>`).join("");
-$("questions").onclick = (e) => e.target.value && choose(e.target.value);
-$("words").onclick = () => choose("words");
+$("questions").innerHTML = Object.entries(MAIN).map(([id, [over, label]]) => `<button value="${id}"><small>${over}</small> ${label}</button>`).join("");
+$("others").insertAdjacentHTML("beforeend", ["words", "feel", "help"].map((id) => ` <button value="${id}">${NAMES[id]}</button>`).join(""));
+$("questions").onclick = $("others").onclick = (e) => { const b = e.target.closest("button"); if (b) choose(b.value); };
 slider.max = total;
 slider.value = Math.round(total / 3);
 slider.oninput = () => { train.classList.add("noon"); update(); layout(); };

@@ -43,16 +43,20 @@ def ask(client, question, text):
 
 def ask_all(client, jobs, answers, save, max_dollars):
     """Ask each (key, question, text) not answered yet, sixteen at a time. A saved answer is never asked again."""
+    def one(job):
+        score, dollars, ms = ask(client, *job[1:])
+        answers[job[0]] = {"score": score, "dollars": dollars, "ms": round(ms)}
+
     todo = [job for job in jobs if job[0] not in answers]
     for start in range(0, len(todo), 16):
         spent = sum(a["dollars"] for a in answers.values())
         if spent >= max_dollars:
             raise SystemExit(f"Stopped at ${spent:.3f}: the limit is ${max_dollars}.")
-        group = todo[start:start + 16]
-        with ThreadPoolExecutor(16) as pool:
-            for (key, *_), (score, dollars, ms) in zip(group, pool.map(lambda job: ask(client, *job[1:]), group)):
-                answers[key] = {"score": score, "dollars": dollars, "ms": round(ms)}
-        save()
+        try:
+            with ThreadPoolExecutor(16) as pool:
+                list(pool.map(one, todo[start:start + 16]))
+        finally:  # when one call fails, the answers already paid for are kept
+            save()
 
 
 def results(answers, sample):
@@ -63,7 +67,7 @@ def results(answers, sample):
     runs = [[answers[f"claude_help/{i}/{run}"]["score"] or 0 for run in range(10)] for i in sample]
     return {**scores, "meta": {
         "model": MODEL, "effort": EFFORT,
-        "no_answer": sum(a["score"] is None for a in first.values()),
+        "no_answer": sum(a["score"] is None for part in test.values() for a in part),
         "ms_per_message": {q: round(sum(a["ms"] for a in part) / len(part)) for q, part in test.items()},
         "dollars_per_1000_messages": {q: round(1000 * sum(a["dollars"] for a in part) / len(part), 3)
                                       for q, part in test.items()},
@@ -79,10 +83,11 @@ def main():
     batch.add_argument("--practice", action="store_true", help="ask about the 100 practice messages")
     batch.add_argument("--test", action="store_true", help="ask about the 300 test messages, once")
     parser.add_argument("--max-dollars", type=float, default=0.50, help="stop asking once this is spent")
-    parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
+    if args.text is not None and not args.text.strip():
+        parser.error("--try needs a message")
 
-    out, log = args.root / "results/claude.json", args.root / "results/claude-answers.json"
+    out, log = ROOT / "results/claude.json", ROOT / "results/claude-answers.json"
     if args.test and out.exists():
         raise SystemExit("The test is already scored. It is scored once.")
 
@@ -94,9 +99,9 @@ def main():
             print(f"{score}  {wording}  (${dollars:.6f}, {ms:.0f} ms)")
         return
 
-    answers = json.loads(log.read_text()) if log.exists() else {}
+    answers = json.loads(log.read_text(encoding="utf-8")) if log.exists() else {}
     save = lambda: log.write_text(json.dumps(answers, indent=0) + "\n")
-    messages = json.loads((args.root / "data/messages.json").read_text())
+    messages = json.loads((ROOT / "data/messages.json").read_text(encoding="utf-8"))
     messages = sorted((m for m in messages if m["batch"] == ("test" if args.test else "practice")), key=lambda m: m["n"])
     jobs = [(f'{q}/{m["id"]}/0', q, m["fr"]) for q in QUESTIONS for m in messages]
     sample = messages[::len(messages) // 30][:30] if args.test else []

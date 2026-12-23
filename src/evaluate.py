@@ -1,5 +1,4 @@
 """Read the data and the scores, write results/summary.json."""
-import argparse
 import json
 from pathlib import Path
 
@@ -118,13 +117,10 @@ def summarize(messages, labels, kinds, scores, followed):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=ROOT)
-    root = parser.parse_args().root
-    read = lambda name: json.loads((root / name).read_text())
+    read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
     summary = summarize(read("data/messages.json"), read("data/labels.json"), read("data/kinds.json"),
                         load_scores(read), read("data/followed.json")["id"])
-    (root / "results/summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (ROOT / "results/summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     for m in summary["methods"]:
         print(f'{m["id"]:12} {m["ahead"]:6} waiting messages ahead of an urgent one')
     for c in summary["comparisons"]:

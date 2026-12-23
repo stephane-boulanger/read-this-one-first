@@ -137,7 +137,7 @@ def main():
     parser.add_argument("--model", type=Path, help="local folder of the model; without it, the hub is used")
     args = parser.parse_args()
 
-    read = lambda name: json.loads((args.root / name).read_text())
+    read = lambda name: json.loads((args.root / name).read_text(encoding="utf-8"))
     messages = sorted(read("data/messages.json"), key=lambda m: m["n"])
     practice = [m for m in messages if m["batch"] == "practice"]
     test = [m for m in messages if m["batch"] == "test"]
