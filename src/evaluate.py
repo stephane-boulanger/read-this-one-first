@@ -74,11 +74,12 @@ def summarize(messages, labels, kinds, scores, followed):
         by_writer[name] = {w: float(np.mean([ahead[i] for i in ids])) for w, ids in writers.items()}
         methods.append({
             "id": name,
-            "ahead": round(messages_ahead(order, read_now), 1),
+            "ahead": round(messages_ahead(order, read_now), 2),
             "ahead_by_writer": {w: round(value, 1) for w, value in by_writer[name].items()},
             "ahead_without_calm_and_furious": round(
                 messages_ahead([i for i in order if i not in left_out], read_now), 1),
             "read_for_9_in_10": read_for_9_in_10(order, read_now),
+            "urgent_in_first_60": sum(read_now[i] for i in order[:60]),
             "followed_rank": order.index(followed) + 1,
             "ms_per_message": scores["meta"]["ms_per_message"].get(name, 0),
             "order": order,

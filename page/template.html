@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Read this one first</title>
-<meta name="description" content="A fictional night train is stopped in the snow. Hundreds of messages wait. Which one should be read first?">
+<meta name="description" content="Snow hits a fictional night train company and 300 messages are waiting. Which one should be read first?">
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -122,6 +122,10 @@ input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; backgro
 /* Day */
 .day { padding: 52px 28px 40px; }
 .lead { max-width: 36em; margin: 16px 0 34px; font-size: 20px; }
+.quote { cursor: pointer; }
+dialog .acts .open { flex: 1 1 auto; }
+footer p + p { margin-top: 10px; }
+.also { max-width: 720px; margin: 22px 0 0; }
 .bars { display: grid; grid-template-columns: max-content 1fr; gap: 14px 24px; align-items: center; padding: 0; }
 .bar { display: flex; align-items: center; gap: 12px; }
 .bar i { height: 26px; border-radius: 0 4px 4px 0; background: #8ba0ab; min-width: 3px; }
@@ -171,7 +175,9 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .ask { margin: 8px 0 26px; row-gap: 9px; }
   .place b { font-size: 42px; }
   .place span { font-size: 18px; }
-  .place small { display: inline; font-size: 14px; margin-left: 4px; }
+  .place small { font-size: 14px; }
+  dialog .acts { gap: 8px; }
+  dialog .acts .open { padding: 8px 10px; }
   .questions { grid-template-columns: 1fr 1fr; }
   .questions button { min-height: 48px; font-size: 15px; padding: 7px 5px; }
   .car { border-top-width: 2px; border-radius: 4px 4px 2px 2px; }
@@ -256,13 +262,14 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   <h2>What we measured</h2>
   <p class="lead" id="lead"></p>
   <div class="bars" id="bars"></div>
+  <p class="also" id="also"></p>
   <p class="fine" id="labels2"></p>
   <div class="two">
     <section>
       <h2>Is the 2026 question better on these messages?</h2>
       <ul id="comparisons"></ul>
       <p id="stable"></p>
-      <p class="fine">Four comparisons were planned. A difference counts as proven when its 98.75% interval excludes zero and the order is the same for both writers.</p>
+  <p class="fine">Two AI writers wrote the fictional messages. Four comparisons were planned. A difference is called proven when it is very unlikely to be chance (its 98.75% interval excludes zero) and the order is the same on each writer’s messages.</p>
     </section>
     <section>
       <h2>What this does not show</h2>
@@ -298,14 +305,14 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   <p class="meta" id="dmeta"></p>
   <p class="en" id="den"></p>
   <p class="fr" id="dfr" lang="fr"></p>
-  <div class="acts"><button class="open" id="dnext">Next unread message</button><button class="open" id="dclose">Close</button></div>
+  <div class="acts"><button class="open" id="dnext">Next person who needs help</button><button class="open" id="dclose">Close</button></div>
 </dialog>
 
 <script>
 const DATA = /*DATA*/null;
 const { messages, summary } = DATA;
 const $ = (id) => document.getElementById(id);
-const NAMES = { arrival: "Order of arrival", feel: "2023: how do they feel?", help: "2026: who needs help now?", words: "Word list", small: "100 examples: small classifier" };
+const NAMES = { arrival: "Order of arrival", feel: "AI, 2023: how do they feel?", help: "AI, 2026: who needs help now?", words: "Word list", small: "Small classifier, 100 labelled examples" };
 const CHANNEL = { email: "by email", chat: "by chat", social: "on social media" };
 const urgent = new Set(DATA.urgent);
 const byId = Object.fromEntries(messages.map((m) => [m.id, m]));
@@ -367,7 +374,7 @@ function update() {
   });
   windows[summary.followed].dataset.place = ordinal(place);
   $("place").textContent = ordinal(place);
-  $("before").textContent = current === "arrival" ? `of ${total}` : `${ordinal(methods.arrival.followed_rank)} in order of arrival`;
+  $("before").textContent = `${order.slice(0, urgent.size).filter((id) => urgent.has(id)).length} of the first ${urgent.size} need help now`;
   document.querySelectorAll("#questions button, #words").forEach((b) => b.setAttribute("aria-pressed", b.value === current));
 
   const left = unreadUrgent(current).length;
@@ -411,8 +418,8 @@ function next() {
 
 /* Page text that depends on the data */
 const followed = byId[summary.followed];
-$("intro").textContent = `A fictional night train is stopped in the snow. ${total} messages are waiting this morning. Which one do you read first?`;
-$("when").textContent = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}`;
+$("intro").textContent = `Snow hits a fictional night train company. ${total} messages are waiting this morning. Choose a reading order and see who is read first.`;
+$("when").textContent = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}. Open the message.`;
 $("en").textContent = followed.en;
 $("fr").textContent = followed.fr;
 $("keynow").textContent = `${urgent.size} need help now`;
@@ -420,7 +427,7 @@ $("keywait").textContent = `${total - urgent.size} can wait`;
 const provisional = summary.labels_by === "provisional";
 $("labels").textContent = $("labels2").textContent = provisional ? "Labels in use: AI readers, waiting for the author's" : "";
 const since = (now) => { const part = messages.filter((m) => urgent.has(m.id) === now); return Math.round(100 * part.filter((m) => m.fr.toLowerCase().includes("depuis")).length / part.length); };
-$("clues").innerHTML = `The messages are fictional and give clues away: <i lang="fr">depuis</i> (since) is in ${since(true)}% of the messages that need help now and ${since(false)}% of the others. Real ones will be harder to sort.`;
+$("clues").innerHTML = `The messages are fictional and give clues away: <i lang="fr">depuis</i> (since) is in ${since(true)}% of the messages that need help now and ${since(false)}% of the others, and urgent messages are longer. Real ones will be harder to sort.`;
 $("who").textContent = provisional ? "AI readers decided who needs help now. A person may disagree." : "One person decided who needs help now. Another may disagree.";
 
 const againstFeel = summary.comparisons.find((c) => c.against === "feel").winner;
@@ -429,12 +436,14 @@ $("line").textContent = againstFeel === "help" ? "In 2023 I asked how people fel
   : "Two questions, the same messages. This test shows no proven difference between them.";
 
 if (againstFeel === "help" && summary.comparisons.find((c) => c.against === "small").winner === "small")
-  $("line").insertAdjacentHTML("beforeend", "<span>And 100 labelled examples did better than the AI model.</span>");
+  $("line").insertAdjacentHTML("beforeend", "<span>The surprise: a small classifier that learned from 100 labelled messages did better than the AI model.</span>");
 
 $("lead").textContent = `Think of someone who needs help now. On average, how many messages that can wait are placed ahead of theirs? There are ${total - urgent.size} in the pile. Lower is better.`;
 const ranked = [...summary.methods].sort((a, b) => a.ahead - b.ahead);
 const longest = Math.max(...ranked.map((m) => m.ahead), 1);
 $("bars").innerHTML = ranked.map((m) => `<div class="name ${m.id}">${NAMES[m.id]}</div><div class="bar ${m.id}"><i style="width:${(m.ahead / longest) * 86}%"></i><b>${m.ahead < 10 ? m.ahead.toFixed(1) : Math.round(m.ahead)}</b></div>`).join("");
+
+$("also").textContent = `Most of the gain comes from the calm people in trouble and the furious ones who can wait. Without them, the two questions are closer: ${Math.round(methods.feel.ahead_without_calm_and_furious)} messages ahead for 2023, ${Math.round(methods.help.ahead_without_calm_and_furious)} for 2026. The 2026 question also leaves some people far down: to see 9 in 10 of those who need help now, you must read ${methods.help.read_for_9_in_10} messages, and ${methods.feel.read_for_9_in_10} with the 2023 one.`;
 
 $("comparisons").innerHTML = summary.comparisons.map((c) => {
   const show = (n) => (Math.abs(n) < 1 ? n.toFixed(1) : String(Math.round(n))).replace("-", "\u2212");

@@ -34,6 +34,8 @@ def main():
     for word in ("depuis", "101"):
         print(f'  "{word}": in {np.mean([word in t for t in urgent]):.0%} of urgent messages, {np.mean([word in t for t in waiting]):.0%} of the others')
     print(f"  length: {np.mean([len(t) for t in urgent]):.0f} characters for urgent messages, {np.mean([len(t) for t in waiting]):.0f} for the others")
+    longest_first = reading_order(test, {m["id"]: len(m["fr"]) for m in test})
+    print(f"  sorted by length alone: {messages_ahead(longest_first, read_now):.1f} messages ahead")
 
 
 if __name__ == "__main__":

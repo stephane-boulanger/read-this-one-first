@@ -6,13 +6,14 @@
  "methods": [
   {
    "id": "arrival",
-   "ahead": 133.5,
+   "ahead": 133.47,
    "ahead_by_writer": {
     "A": 137.8,
     "B": 129.1
    },
    "ahead_without_calm_and_furious": 103.5,
    "read_for_9_in_10": 274,
+   "urgent_in_first_60": 9,
    "followed_rank": 269,
    "ms_per_message": 0,
    "order": [
@@ -320,13 +321,14 @@
   },
   {
    "id": "words",
-   "ahead": 22.1,
+   "ahead": 22.13,
    "ahead_by_writer": {
     "A": 32.4,
     "B": 11.8
    },
    "ahead_without_calm_and_furious": 9.1,
    "read_for_9_in_10": 108,
+   "urgent_in_first_60": 39,
    "followed_rank": 27,
    "ms_per_message": 0.04,
    "order": [
@@ -634,13 +636,14 @@
   },
   {
    "id": "feel",
-   "ahead": 50.8,
+   "ahead": 50.83,
    "ahead_by_writer": {
     "A": 50.8,
     "B": 50.9
    },
    "ahead_without_calm_and_furious": 13.2,
    "read_for_9_in_10": 152,
+   "urgent_in_first_60": 25,
    "followed_rank": 82,
    "ms_per_message": 239.69,
    "order": [
@@ -948,13 +951,14 @@
   },
   {
    "id": "small",
-   "ahead": 1.9,
+   "ahead": 1.93,
    "ahead_by_writer": {
     "A": 3.7,
     "B": 0.2
    },
    "ahead_without_calm_and_furious": 1.1,
    "read_for_9_in_10": 54,
+   "urgent_in_first_60": 56,
    "followed_rank": 24,
    "ms_per_message": 0.59,
    "order": [
@@ -1262,13 +1266,14 @@
   },
   {
    "id": "help",
-   "ahead": 27.2,
+   "ahead": 27.18,
    "ahead_by_writer": {
     "A": 28.8,
     "B": 25.6
    },
    "ahead_without_calm_and_furious": 8.0,
    "read_for_9_in_10": 150,
+   "urgent_in_first_60": 41,
    "followed_rank": 17,
    "ms_per_message": 186.92,
    "order": [

@@ -143,6 +143,7 @@ def test_summary_equals_a_slow_second_calculation(source):
         needed = next(k for k in range(1, len(test) + 1)
                       if 10 * sum(rank[u] <= k for u in urgent) >= 9 * len(urgent))
         assert method["read_for_9_in_10"] == needed
+        assert method["urgent_in_first_60"] == sum(rank[u] <= 60 for u in urgent)
 
         by_writer = {w: slow_ahead([u for u in urgent if test[u]["writer"] == w], waiting, value, arrival)
                      for w in "AB"}
