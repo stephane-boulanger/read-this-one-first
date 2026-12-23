@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Read this one first</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Read this one first">
+<meta property="og:description" content="Snow hits a fictional night train company and 300 messages are waiting. Which one should be read first?">
+<meta property="og:url" content="https://stephane-boulanger.github.io/read-this-one-first/">
+<meta property="og:image" content="https://stephane-boulanger.github.io/read-this-one-first/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A night train where each window is one message; the lit windows are people who need help now">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Snow hits a fictional night train company and 300 messages are waiting. Which one should be read first?">
 <link rel="icon" href="data:,">
 <style>
@@ -123,6 +132,7 @@ input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; backgro
 .day { padding: 52px 28px 40px; }
 .lead { max-width: 36em; margin: 16px 0 34px; font-size: 20px; }
 .quote { cursor: pointer; }
+.quote button { padding: 3px 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 dialog .acts .open { flex: 1 1 auto; }
 footer p + p { margin-top: 10px; }
 .also { max-width: 720px; margin: 22px 0 0; }
@@ -175,10 +185,11 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .ask { margin: 8px 0 26px; row-gap: 9px; }
   .place b { font-size: 42px; }
   .place span { font-size: 18px; }
-  .place small { font-size: 14px; }
+  .place small { font-size: 14px; white-space: normal; }
   dialog .acts { gap: 8px; }
   dialog .acts .open { padding: 8px 10px; }
-  .questions { grid-template-columns: 1fr 1fr; }
+  .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .questions button { overflow-wrap: anywhere; }
   .questions button { min-height: 48px; font-size: 15px; padding: 7px 5px; }
   .car { border-top-width: 2px; border-radius: 4px 4px 2px 2px; }
   .car::before { bottom: -2px; height: 2px; }
@@ -204,6 +215,14 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   dialog .acts { bottom: -22px; margin: 8px -22px -22px; padding: 12px 22px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .moving .window { transition: none; } .flakes::before { animation: none; } }
+#dtitle:focus { outline: none; }
+@media (forced-colors: active) {
+  .window i { border: 1px solid CanvasText; }
+  .window.now i { background: Highlight; forced-color-adjust: none; }
+  .bar i { border: 1px solid CanvasText; background: CanvasText; forced-color-adjust: none; }
+  .questions button[aria-pressed=true], .more button[aria-pressed=true] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  #slider { border: 1px solid CanvasText; }
+}
 </style>
 </head>
 <body>
@@ -301,7 +320,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
 </main>
 
 <dialog id="dialog" aria-labelledby="dtitle">
-  <h2 id="dtitle"></h2>
+  <h2 id="dtitle" tabindex="-1"></h2>
   <p class="meta" id="dmeta"></p>
   <p class="en" id="den"></p>
   <p class="fr" id="dfr" lang="fr"></p>
@@ -370,7 +389,7 @@ function update() {
   const n = +slider.value;
   order.forEach((id, i) => {
     windows[id].classList.toggle("read", i < n);
-    windows[id].setAttribute("aria-label", `Place ${i + 1}. ${urgent.has(id) ? "Needs help now" : "Can wait"}.`);
+    windows[id].setAttribute("aria-label", `Place ${i + 1}. ${urgent.has(id) ? "Needs help now" : "Can wait"}.${id === summary.followed ? " The passenger you follow." : ""}`);
   });
   windows[summary.followed].dataset.place = ordinal(place);
   $("place").textContent = ordinal(place);
@@ -414,12 +433,13 @@ function show(id) {
 function next() {
   const list = unreadUrgent(current);
   show(list[(list.indexOf(opened) + 1) % list.length]);
+  $("dtitle").focus();
 }
 
 /* Page text that depends on the data */
 const followed = byId[summary.followed];
 $("intro").textContent = `Snow hits a fictional night train company. ${total} messages are waiting this morning. Choose a reading order and see who is read first.`;
-$("when").textContent = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}. Open the message.`;
+$("when").innerHTML = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}. <button>Open the message</button>`;
 $("en").textContent = followed.en;
 $("fr").textContent = followed.fr;
 $("keynow").textContent = `${urgent.size} need help now`;
@@ -479,7 +499,7 @@ train.querySelectorAll("button").forEach((b) => (windows[b.value] = b));
 /* On a touch screen a tap opens the nearest lit window within a finger's width. */
 train.onclick = (e) => {
   let id = e.target.value;
-  if (e.detail && matchMedia("(pointer: coarse)").matches) {
+  if (e.detail && !urgent.has(id) && matchMedia("(pointer: coarse)").matches) {
     const far = (w) => { const r = w.getBoundingClientRect(); return Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); };
     const lit = (train.classList.contains("noon") ? unreadUrgent(current) : DATA.urgent).map((u) => [far(windows[u]), u]).sort((a, b) => a[0] - b[0])[0];
     if (lit && lit[0] <= 22) id = lit[1];
