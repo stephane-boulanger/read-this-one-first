@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read this one first</title>
+<meta name="description" content="A fictional night train is stopped in the snow. Hundreds of messages wait. Which one should be read first?">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --night: #0c1a22; --body: #213a48; --pane: #7893a1; --snow: #eef3f4; --mist: #b3c5ce;
+  --lamp: #ffb347; --lamp-ink: #8a4a00; --ink: #13242d; --slate: #4d6472; --paper: #f8f3e6;
+  --sign: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  --voice: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--snow); color: var(--ink); font: 18px/1.5 var(--text); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+h1, h2, .sign { font-family: var(--sign); font-weight: 700; line-height: 1.02; }
+h2 { font-size: 40px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--snow); outline-offset: 3px; }
+.day :focus-visible, dialog :focus-visible { outline-color: var(--ink); }
+
+/* Night */
+.night { position: relative; overflow: hidden; background: var(--night); color: var(--snow); padding: 26px 0 92px; }
+.night .wrap { position: relative; }
+.hills { position: absolute; top: 60px; left: 0; width: 100%; height: 300px; }
+.flakes { position: absolute; inset: 0 0 auto; height: 190px; overflow: hidden; mask-image: linear-gradient(#000 60%, transparent); }
+.flakes::before { content: ""; position: absolute; inset: -260px 0 0; opacity: .5; animation: fall 26s linear infinite;
+  background: radial-gradient(circle at 60px 90px, #fff 1.3px, transparent 2px), radial-gradient(circle at 200px 215px, #cfdde4 1.8px, transparent 2.6px),
+    radial-gradient(circle at 235px 40px, #9fb4bf 1px, transparent 1.7px), radial-gradient(circle at 130px 150px, #9fb4bf 1.2px, transparent 1.9px);
+  background-size: 310px 260px, 470px 260px, 390px 260px, 230px 260px; }
+@keyframes fall { to { transform: translateY(260px); } }
+.drift { position: absolute; bottom: -1px; left: 0; width: 100%; height: 60px; }
+
+.top { display: grid; grid-template-columns: 420px 1fr; column-gap: 60px; align-items: end; }
+h1 { font-size: 74px; letter-spacing: -.015em; text-wrap: balance; }
+.intro { margin-top: 14px; color: var(--mist); max-width: 25em; }
+.quote { position: relative; isolation: isolate; padding: 20px 32px 18px 28px; background: #fff; color: var(--ink); --cut: 28px; }
+.quote, .quote::before, .quote::after, dialog { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.quote::before, .quote::after { content: ""; position: absolute; z-index: -1; }
+.quote::before { inset: 3px; background: var(--night); --cut: 26px; }
+.quote::after { inset: 6px; background: var(--paper); --cut: 24px; }
+.quote .when { font-size: 16px; font-weight: 600; }
+.en, .fr { font-family: var(--voice); }
+.quote .en { font-size: 20px; line-height: 1.35; margin: 3px 0 7px; text-wrap: pretty; }
+.fr { font-size: 15px; line-height: 1.45; }
+.quote .fr { color: var(--slate); }
+
+.ask { display: grid; grid-template-columns: 1fr 290px; column-gap: 32px; align-items: center; margin: 16px 0 24px; }
+.questions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; border: 2px solid var(--mist); border-radius: 10px; overflow: hidden; background: var(--mist); }
+.questions button { min-height: 60px; padding: 8px 12px; border: 0; background: var(--night); font-weight: 600; line-height: 1.2; }
+.questions button:hover { background: var(--body); }
+.questions button[aria-pressed=true] { background: var(--snow); color: var(--ink); }
+.questions button:focus-visible { outline-offset: -7px; }
+.questions button[aria-pressed=true]:focus-visible { outline-color: var(--ink); }
+.place { white-space: nowrap; order: 1; }
+.place b { font: 700 60px/1 var(--sign); color: var(--lamp); }
+.place span { font-size: 21px; }
+.place small { display: block; font-size: 15px; line-height: 1.3; min-height: 1.3em; color: var(--mist); }
+
+/* The train: one window per message */
+.train { position: relative; }
+.car, .rank, .loco, .window, .noon-line { position: absolute; top: 0; left: 0; }
+.car { background: var(--body); border-top: 4px solid #dfe9ec; border-radius: 7px 7px 3px 3px; }
+.car::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -4px; height: 4px; background: repeating-linear-gradient(90deg, #3c5767 0 9px, transparent 9px 15px); }
+.car::after { content: ""; position: absolute; right: -8px; bottom: 5px; width: 8px; height: 3px; background: #3c5767; }
+.car.last::after { display: none; }
+.rank { font: 700 15px/1 var(--sign); color: var(--mist); text-align: right; }
+.end { position: absolute; font: 700 15px/1 var(--sign); color: var(--snow); }
+.window { padding: 0; border: 0; background: none; }
+.moving .window { transition: transform 1s cubic-bezier(.6, 0, .2, 1); }
+.window i { position: absolute; left: 12%; right: 12%; top: 0; height: 42%; border-radius: 2px; background: var(--pane); opacity: .72; }
+.window.now { z-index: 2; }
+.window.now i { height: 100%; opacity: 1; border-radius: 5px 5px 2px 2px; box-shadow: 0 0 11px 1px #ffb34788;
+  background: radial-gradient(circle at 50% 47%, #5a2f00 0 17%, transparent 19%), radial-gradient(ellipse 42% 34% at 50% 100%, #5a2f00 97%, transparent), var(--lamp); }
+.window.followed { z-index: 4; }
+.window.followed i { outline: 3px solid #fff; outline-offset: 2px; }
+.window.followed::before { content: attr(data-place); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 3px 7px;
+  border-radius: 4px; background: #fff; color: var(--ink); font: 700 15px/1 var(--sign); }
+.window:hover i { opacity: 1; background-color: #fff; }
+.window:focus-visible { outline-offset: 2px; z-index: 5; }
+.noon .read i { opacity: .28; }
+.noon .read.now i { opacity: 1; background: none; box-shadow: inset 0 0 0 2px var(--lamp); }
+.noon-line { display: none; width: 3px; background: #fff; z-index: 3; pointer-events: none; }
+.noon .noon-line { display: block; }
+
+.key { padding-right: 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; font-size: 16px; color: var(--mist); }
+.key span { display: inline-flex; align-items: center; }
+.key .window { position: relative; width: 15px; height: 21px; margin-right: 8px; }
+.key .window.now i { box-shadow: none; }
+.key .window:not(.now) i { top: 29%; opacity: 1; }
+.key .done { display: none; }
+.noon ~ .key .done { display: inline-flex; }
+.key .done .window i { background: none; border: 2px solid var(--lamp); }
+.more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; margin-top: 18px; color: var(--mist); font-size: 16px; }
+.more button { min-height: 44px; padding: 0 14px; margin-left: 8px; border: 1px solid var(--mist); border-radius: 8px; background: var(--night); color: var(--snow); }
+.more button[aria-pressed=true] { background: var(--snow); color: var(--ink); }
+.labels { font-size: 15px; color: var(--mist); }
+.line { font: 700 34px/1.2 var(--sign); margin: 52px 0 0; text-wrap: balance; }
+.line span { display: block; margin-top: 10px; color: var(--mist); }
+
+.noonbox { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; align-items: center; margin-top: 26px; }
+.noonbox label { display: block; font: 700 25px/1.2 var(--sign); text-wrap: balance; }
+.capacity { font-size: 18px; color: var(--mist); margin-top: 8px; }
+input[type=range] { width: 100%; height: 48px; margin-top: 8px; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; }
+input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--snow) var(--at), #456070 var(--at)); }
+input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--snow) var(--at), #456070 var(--at)); }
+input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -13px; border-radius: 50%; background: var(--snow); border: 9px solid var(--ink); box-shadow: 0 0 0 3px var(--snow); }
+input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--snow); border: 9px solid var(--ink); box-shadow: 0 0 0 3px var(--snow); }
+.unread { display: grid; grid-template-columns: auto 1fr; column-gap: 22px; align-items: center; }
+.unread b { font: 700 132px/.9 var(--sign); color: var(--lamp); min-width: 1.12em; text-align: right; }
+.unread p { font-size: 21px; line-height: 1.35; }
+.unread .versus { font-size: 18px; color: var(--mist); margin-top: 6px; }
+.versus strong { color: var(--snow); font-family: var(--sign); font-size: 24px; }
+.open { min-height: 44px; padding: 8px 18px; border-radius: 8px; border: 2px solid currentColor; background: none; font-weight: 600; }
+.unread .open { margin-top: 14px; justify-self: start; grid-column: 2; }
+.open:disabled { opacity: .55; cursor: default; }
+
+/* Day */
+.day { padding: 52px 28px 40px; }
+.lead { max-width: 36em; margin: 16px 0 34px; font-size: 20px; }
+.bars { display: grid; grid-template-columns: max-content 1fr; gap: 14px 24px; align-items: center; padding: 0; }
+.bar { display: flex; align-items: center; gap: 12px; }
+.bar i { height: 26px; border-radius: 0 4px 4px 0; background: #8ba0ab; min-width: 3px; }
+.bar b { font: 700 24px/1 var(--sign); }
+.help i { background: #d9822b; }
+.name.help { font-weight: 700; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; margin-top: 72px; }
+.two h2 { font-size: 30px; margin-bottom: 18px; }
+.two ul { list-style: none; padding: 0; }
+.two li { padding: 0 0 16px; }
+#stable { margin-bottom: 16px; }
+.two li b { font-weight: 700; }
+#labels2 { margin-top: 20px; }
+.fine { font-size: 16px; color: var(--slate); }
+footer { border-top: 1px solid #b7c6cd; margin-top: 60px; padding-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 72px; }
+footer h2 { font-size: 24px; margin-bottom: 10px; }
+footer a { display: inline-block; padding: 11px 0; margin-right: 24px; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
+
+dialog { margin: auto; width: min(620px, calc(100vw - 32px)); padding: 32px; border: 0; border-top: 9px solid #8ba0ab; background: var(--paper); color: var(--ink); --cut: 34px; }
+dialog.now { border-top-color: var(--lamp); }
+dialog::backdrop { background: #06101699; }
+dialog h2 { font-size: 26px; }
+dialog .en { font-size: 23px; line-height: 1.4; margin: 14px 0 12px; }
+dialog .fr, dialog .meta { color: var(--slate); }
+dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bottom: -32px; margin: 12px -32px -32px; padding: 12px 32px 32px; background: var(--paper); }
+
+@media (max-width: 1100px) {
+  .top { grid-template-columns: 1fr; row-gap: 20px; }
+  .ask { grid-template-columns: 1fr; row-gap: 14px; }
+  .place { order: 0; }
+  .noonbox, .two, footer { grid-template-columns: 1fr; row-gap: 32px; }
+  .intro { max-width: none; }
+}
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .wrap { padding: 0 16px; }
+  .night { padding-top: 16px; }
+  .day { padding: 36px 16px; }
+  .top { row-gap: 12px; }
+  h1 { font-size: 43px; }
+  .intro { font-size: 16px; line-height: 1.35; margin-top: 6px; }
+  .quote .when { font-size: 14px; }
+  .quote { padding: 14px 20px 13px 18px; }
+  .quote .en { font-size: 17px; line-height: 1.3; margin: 2px 0 5px; }
+  .quote .fr { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .flakes { height: 64px; }
+  .ask { margin: 8px 0 26px; row-gap: 9px; }
+  .place b { font-size: 42px; }
+  .place span { font-size: 18px; }
+  .place small { display: inline; font-size: 14px; margin-left: 4px; }
+  .questions { grid-template-columns: 1fr 1fr; }
+  .questions button { min-height: 48px; font-size: 15px; padding: 7px 5px; }
+  .car { border-top-width: 2px; border-radius: 4px 4px 2px 2px; }
+  .car::before { bottom: -2px; height: 2px; }
+  .car::after { bottom: 3px; right: -5px; width: 5px; height: 2px; }
+  .rank { font-size: 12px; }
+  .window.now i { border-radius: 3px 3px 1px 1px; box-shadow: 0 0 6px #ffb34788; }
+  .window.followed i { outline-width: 2px; }
+  .window.followed::before { font-size: 13px; padding: 2px 5px; bottom: calc(100% + 5px); }
+  .key { font-size: 15px; gap: 6px 18px; }
+  .line { font-size: 27px; }
+  .noonbox { margin-top: 20px; row-gap: 8px; }
+  .noonbox label { font-size: 24px; }
+  .unread { column-gap: 16px; }
+  .unread b { font-size: 88px; }
+  .unread .open { grid-column: 1 / -1; justify-self: stretch; }
+  .unread p { font-size: 18px; }
+  h2 { font-size: 34px; }
+  .bars { grid-template-columns: 1fr; gap: 2px; }
+  .bar { margin-bottom: 14px; }
+  .two { margin-top: 44px; }
+  dialog { padding: 22px; }
+  dialog .en { font-size: 18px; }
+  dialog .acts { bottom: -22px; margin: 8px -22px -22px; padding: 12px 22px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .moving .window { transition: none; } .flakes::before { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+<div class="night">
+  <svg class="hills" viewBox="0 0 1280 300" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#122833" d="M0 190 150 92l110 74 170-128 150 116 128-66 170 108 130-84 142 74 130-60v234H0z"/>
+    <path fill="#0c1a22" d="M0 236 190 178l160 48 240-70 210 66 200-52 280 60v70H0z"/>
+  </svg>
+  <div class="flakes" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Read this one first</h1>
+        <p class="intro" id="intro"></p>
+      </div>
+      <div class="quote" id="letter">
+        <p class="when" id="when"></p>
+        <p class="en" id="en"></p>
+        <p class="fr" id="fr" lang="fr"></p>
+      </div>
+    </div>
+    <div class="ask">
+      <p class="place" aria-live="polite" aria-atomic="true"><b id="place"></b> <span>to read</span> <small id="before"></small></p>
+      <div class="questions" id="questions" role="group" aria-label="Choose the reading order"></div>
+    </div>
+    <div class="train" id="train" role="group" aria-label="The train. One window is one message, in reading order from the locomotive. Use the arrow keys to move, Enter to open."></div>
+    <div class="key">
+      <span>One window is one message</span>
+      <span><em class="window now"><i></i></em><span id="keynow"></span></span>
+      <span><em class="window"><i></i></em><span id="keywait"></span></span>
+      <span class="done"><em class="window now"><i></i></em>read by noon</span>
+    </div>
+    <section class="noonbox">
+      <div>
+        <label for="slider">How many messages can your team handle by noon?</label>
+        <p class="capacity" id="capacity"></p>
+        <input type="range" id="slider" min="0" step="1">
+      </div>
+      <div class="unread">
+        <b id="unread"></b>
+        <div><p id="unreadtext"></p><p class="versus" id="versus"></p></div>
+        <button class="open" id="opennext">Open one of these messages</button>
+      </div>
+    </section>
+    <p class="line" id="line"></p>
+    <div class="more">
+      <span>Also tested: <button id="words" value="words">Word list</button></span>
+      <span class="labels" id="labels"></span>
+    </div>
+  </div>
+  <svg class="drift" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#eef3f4" d="M0 34C170 4 330 8 520 30s330 26 480 6 200-22 280-12v36H0z"/></svg>
+</div>
+
+<div class="day wrap">
+  <h2>What we measured</h2>
+  <p class="lead" id="lead"></p>
+  <div class="bars" id="bars"></div>
+  <p class="fine" id="labels2"></p>
+  <div class="two">
+    <section>
+      <h2>Is the 2026 question better on these messages?</h2>
+      <ul id="comparisons"></ul>
+      <p id="stable"></p>
+      <p class="fine">Four comparisons were planned. A difference counts as proven when its 98.75% interval excludes zero and the order is the same for both writers.</p>
+    </section>
+    <section>
+      <h2>What this does not show</h2>
+      <ul>
+        <li id="clues"></li>
+        <li>About one message in five needs help now. That share is a choice, not a real-life figure.</li>
+        <li id="who"></li>
+        <li>No train company has tested it.</li>
+        <li>Phone calls and requests to staff on board are not covered.</li>
+        <li>Tricky text hidden inside a message was not tested.</li>
+      </ul>
+    </section>
+  </div>
+  <footer>
+    <section>
+      <h2>How it works</h2>
+      <p>A free model on a laptop answers one question about each message: the 2023 one or the 2026 one.</p>
+      <p>The small classifier does not use that model. It counts words, and learned from 100 other labelled messages from the same night.</p>
+      <p>The scores set the reading order. Every message is still read in the end.</p>
+      <p>The rules, and the passenger you follow, were chosen before the test was scored.</p>
+    </section>
+    <section>
+      <p>All messages and the company are fictional. English translations are automatic.</p>
+      <p>Stéphane Boulanger</p>
+      <p><a href="https://github.com/stephane-boulanger/read-this-one-first">Code and data</a><a href="https://github.com/stephane-boulanger/read-this-one-first/blob/main/PROTOCOL.md">Rules written before the results</a></p>
+    </section>
+  </footer>
+</div>
+</main>
+
+<dialog id="dialog" aria-labelledby="dtitle">
+  <h2 id="dtitle"></h2>
+  <p class="meta" id="dmeta"></p>
+  <p class="en" id="den"></p>
+  <p class="fr" id="dfr" lang="fr"></p>
+  <div class="acts"><button class="open" id="dnext">Next unread message</button><button class="open" id="dclose">Close</button></div>
+</dialog>
+
+<script>
+const DATA = /*DATA*/null;
+const { messages, summary } = DATA;
+const $ = (id) => document.getElementById(id);
+const NAMES = { arrival: "Order of arrival", feel: "2023: how do they feel?", help: "2026: who needs help now?", words: "Word list", small: "100 examples: small classifier" };
+const CHANNEL = { email: "by email", chat: "by chat", social: "on social media" };
+const urgent = new Set(DATA.urgent);
+const byId = Object.fromEntries(messages.map((m) => [m.id, m]));
+const methods = Object.fromEntries(summary.methods.map((m) => [m.id, m]));
+const total = messages.length;
+const slider = $("slider");
+const train = $("train");
+const windows = {};
+let current = "arrival";
+let order = methods.arrival.order;
+let cols = 50;
+let opened = null;
+
+const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+const inText = (id) => ({ arrival: "order of arrival", words: "the word list", small: "the small classifier trained on 100 examples", feel: "the 2023 question", help: "the 2026 question" })[id];
+const unreadUrgent = (id) => methods[id].order.slice(+slider.value).filter((m) => urgent.has(m));
+
+/* Draw the carriages for this width, then put every window at its place. */
+function layout() {
+  const width = train.clientWidth;
+  const small = width < 600;
+  cols = width > 1000 ? 50 : small ? 25 : 30;
+  const gutter = small ? 26 : 62, gap = small ? 5 : 10, high = small ? 22 : 50, pad = small ? 2 : 5;
+  const perCar = cols / 5, rows = Math.ceil(total / cols);
+  const step = (width - gutter - gap * 4 - pad * 10) / cols;
+  const tall = small ? 13 : 26, top = small ? 4 : 10;
+  const x = (i) => gutter + (i % cols) * step + Math.floor((i % cols) / perCar) * (gap + pad * 2) + pad;
+  const y = (i) => Math.floor(i / cols) * high + top;
+
+  train.style.height = rows * high + (small ? 6 : 8) + "px";
+  train.querySelectorAll(".car, .rank, .loco").forEach((e) => e.remove());
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < 5; c++) {
+      const i = r * cols + c * perCar;
+      train.insertAdjacentHTML("afterbegin", `<div class="car${c === 4 ? " last" : ""}" style="left:${x(i) - pad}px;top:${r * high}px;width:${perCar * step + pad * 2}px;height:${high - (small ? 5 : 11)}px"></div>`);
+    }
+    if (r) train.insertAdjacentHTML("afterbegin", `<div class="rank" aria-hidden="true" style="top:${r * high + top + tall / 2 - 7}px;width:${gutter - (small ? 5 : 12)}px">${r * cols + 1}</div>`);
+  }
+  train.insertAdjacentHTML("afterbegin", `<svg class="loco" aria-hidden="true" width="${gutter - 3}" height="${high - (small ? 3 : 7)}" viewBox="0 0 59 43" preserveAspectRatio="none">
+    <path fill="#35525f" d="M59 4H27C17 4 12 10 8 20L2 31v8h57z"/><path fill="#dfe9ec" d="M59 0H27C17 0 12 5 9 13c5-6 10-9 18-9h32z"/>
+    <path fill="#0c1a22" d="M25 11h10v11H16c2-6 4-11 9-11z"/><circle cx="8" cy="30" r="3.4" fill="#fff"/><path stroke="#3c5767" stroke-width="4" stroke-dasharray="9 6" d="M8 41h51"/></svg>`);
+
+  order.forEach((id, i) => {
+    const w = windows[id];
+    w.style.width = step + "px";
+    w.style.height = tall + "px";
+    w.style.transform = `translate(${x(i)}px, ${y(i)}px)`;
+  });
+  const n = +slider.value, last = Math.max(n - 1, 0);
+  $("noonline").style.cssText = `height:${tall + (small ? 6 : 14)}px;transform:translate(${x(last) + (n ? step : 0) - 1}px, ${y(last) - (small ? 3 : 6)}px)`;
+}
+
+function update() {
+  const place = methods[current].followed_rank;
+  const n = +slider.value;
+  order.forEach((id, i) => {
+    windows[id].classList.toggle("read", i < n);
+    windows[id].setAttribute("aria-label", `Place ${i + 1}. ${urgent.has(id) ? "Needs help now" : "Can wait"}.`);
+  });
+  windows[summary.followed].dataset.place = ordinal(place);
+  $("place").textContent = ordinal(place);
+  $("before").textContent = current === "arrival" ? `of ${total}` : `${ordinal(methods.arrival.followed_rank)} in order of arrival`;
+  document.querySelectorAll("#questions button, #words").forEach((b) => b.setAttribute("aria-pressed", b.value === current));
+
+  const left = unreadUrgent(current).length;
+  $("capacity").textContent = `${n} of ${total}`;
+  slider.setAttribute("aria-valuetext", `${n} messages. ${left} people who need help now are still unread.`);
+  slider.style.setProperty("--at", (n / total) * 100 + "%");
+  $("unread").textContent = left;
+  $("unreadtext").textContent = left === 1 ? "person needs help now and is still unread at noon" : "people need help now and are still unread at noon";
+  $("versus").innerHTML = current === "arrival" ? "in order of arrival. Choose a question above to compare." : `<strong>${unreadUrgent("arrival").length}</strong> in order of arrival`;
+  $("opennext").disabled = !left;
+}
+
+let settle;
+function choose(id) {
+  train.classList.add("moving");
+  clearTimeout(settle);
+  settle = setTimeout(() => train.classList.remove("moving"), 1100);
+  current = id;
+  order = methods[id].order;
+  update();
+  layout();
+}
+
+function show(id) {
+  opened = id;
+  const m = byId[id], place = order.indexOf(id) + 1, now = urgent.has(id);
+  $("dialog").className = now ? "now" : "";
+  $("dtitle").textContent = now ? "Needs help now" : "Can wait";
+  $("dmeta").textContent = `${ordinal(place)} to read, ${place > +slider.value ? "still unread" : "read"} at noon. Sent at ${m.time} ${CHANNEL[m.channel]}.`;
+  $("den").textContent = m.en;
+  $("dfr").textContent = m.fr;
+  $("dnext").hidden = !unreadUrgent(current).some((other) => other !== id);
+  if (!$("dialog").open) $("dialog").showModal();
+  $("dialog").scrollTop = 0;
+}
+
+function next() {
+  const list = unreadUrgent(current);
+  show(list[(list.indexOf(opened) + 1) % list.length]);
+}
+
+/* Page text that depends on the data */
+const followed = byId[summary.followed];
+$("intro").textContent = `A fictional night train is stopped in the snow. ${total} messages are waiting this morning. Which one do you read first?`;
+$("when").textContent = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}`;
+$("en").textContent = followed.en;
+$("fr").textContent = followed.fr;
+$("keynow").textContent = `${urgent.size} need help now`;
+$("keywait").textContent = `${total - urgent.size} can wait`;
+const provisional = summary.labels_by === "provisional";
+$("labels").textContent = $("labels2").textContent = provisional ? "Labels in use: AI readers, waiting for the author's" : "";
+const since = (now) => { const part = messages.filter((m) => urgent.has(m.id) === now); return Math.round(100 * part.filter((m) => m.fr.toLowerCase().includes("depuis")).length / part.length); };
+$("clues").innerHTML = `The messages are fictional and give clues away: <i lang="fr">depuis</i> (since) is in ${since(true)}% of the messages that need help now and ${since(false)}% of the others. Real ones will be harder to sort.`;
+$("who").textContent = provisional ? "AI readers decided who needs help now. A person may disagree." : "One person decided who needs help now. Another may disagree.";
+
+const againstFeel = summary.comparisons.find((c) => c.against === "feel").winner;
+$("line").textContent = againstFeel === "help" ? "In 2023 I asked how people felt. I should have asked who needs help now."
+  : againstFeel === "feel" ? "In this test, asking how people feel worked better than asking who needs help now."
+  : "Two questions, the same messages. This test shows no proven difference between them.";
+
+if (againstFeel === "help" && summary.comparisons.find((c) => c.against === "small").winner === "small")
+  $("line").insertAdjacentHTML("beforeend", "<span>And 100 labelled examples did better than the AI model.</span>");
+
+$("lead").textContent = `Think of someone who needs help now. On average, how many messages that can wait are placed ahead of theirs? There are ${total - urgent.size} in the pile. Lower is better.`;
+const ranked = [...summary.methods].sort((a, b) => a.ahead - b.ahead);
+const longest = Math.max(...ranked.map((m) => m.ahead), 1);
+$("bars").innerHTML = ranked.map((m) => `<div class="name ${m.id}">${NAMES[m.id]}</div><div class="bar ${m.id}"><i style="width:${(m.ahead / longest) * 86}%"></i><b>${m.ahead < 10 ? m.ahead.toFixed(1) : Math.round(m.ahead)}</b></div>`).join("");
+
+$("comparisons").innerHTML = summary.comparisons.map((c) => {
+  const show = (n) => (Math.abs(n) < 1 ? n.toFixed(1) : String(Math.round(n))).replace("-", "\u2212");
+  const gap = show(Math.abs(c.gap));
+  const range = c.gap < 0 ? `${show(-c.high)} to ${show(-c.low)}` : `${show(c.low)} to ${show(c.high)}`;
+  let text;
+  if (c.winner === "help") text = `<b>Better than ${inText(c.against)}: proven.</b> It places ${gap} fewer waiting messages ahead (interval: ${range}).`;
+  else if (c.winner) text = `<b>Worse than ${inText(c.against)}: proven.</b> It places ${gap} more waiting messages ahead (interval: ${range}).`;
+  else text = `<b>Against ${inText(c.against)}: no proven difference.</b> ${c.low <= 0 && c.high >= 0 ? `The interval, ${show(c.low)} to ${show(c.high)}, includes zero.` : "The order is not the same for both writers."}`;
+  return `<li>${text}</li>`;
+}).join("");
+
+const { messages: asked, runs, changed } = summary.stability;
+$("stable").textContent = `Asked ${runs} times about the same ${asked} messages, the 2026 question ` +
+  (changed ? `did not always give the same answer: it changed for ${changed} of them.` : "always gave the same answer.");
+
+/* Controls */
+$("questions").innerHTML = ["arrival", "feel", "help", "small"].map((id) => `<button value="${id}">${NAMES[id]}</button>`).join("");
+$("questions").onclick = (e) => e.target.value && choose(e.target.value);
+$("words").onclick = () => choose("words");
+slider.max = total;
+slider.value = Math.round(total / 3);
+slider.oninput = () => { train.classList.add("noon"); update(); layout(); };
+$("opennext").onclick = () => { train.classList.add("noon"); opened = null; next(); };
+$("dnext").onclick = next;
+$("letter").onclick = () => show(summary.followed);
+$("dclose").onclick = () => $("dialog").close();
+
+train.innerHTML = `<div class="noon-line" id="noonline"></div><span class="end" style="left:0;bottom:calc(100% + 6px)">Read first</span><span class="end" style="right:0;top:calc(100% + 4px)">Read last</span>` + messages.map((m) =>
+  `<button class="window${urgent.has(m.id) ? " now" : ""}${m.id === summary.followed ? " followed" : ""}" value="${m.id}" tabindex="${m.id === summary.followed ? 0 : -1}"><i></i></button>`).join("");
+train.querySelectorAll("button").forEach((b) => (windows[b.value] = b));
+
+/* On a touch screen a tap opens the nearest lit window within a finger's width. */
+train.onclick = (e) => {
+  let id = e.target.value;
+  if (e.detail && matchMedia("(pointer: coarse)").matches) {
+    const far = (w) => { const r = w.getBoundingClientRect(); return Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); };
+    const lit = (train.classList.contains("noon") ? unreadUrgent(current) : DATA.urgent).map((u) => [far(windows[u]), u]).sort((a, b) => a[0] - b[0])[0];
+    if (lit && lit[0] <= 22) id = lit[1];
+  }
+  if (id) show(id);
+};
+train.onkeydown = (e) => {
+  const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+  const to = order[order.indexOf(e.target.value) + move];
+  if (!move) return;
+  e.preventDefault();
+  if (!to) return;
+  e.target.tabIndex = -1;
+  windows[to].tabIndex = 0;
+  windows[to].focus();
+};
+new ResizeObserver(layout).observe(train);
+update();
+layout();
+</script>
+</body>
+</html>
