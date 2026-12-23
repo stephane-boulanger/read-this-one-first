@@ -3,12 +3,14 @@ import json
 import random
 import sys
 from pathlib import Path
+from types import SimpleNamespace as Box
 
 import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+import claude
 import evaluate
 import score
 from words import hits
@@ -71,6 +73,43 @@ def test_the_test_is_scored_once(tmp_path, monkeypatch):
         monkeypatch.setattr(sys, "argv", ["score.py", batch, "--root", str(tmp_path)])
         with pytest.raises(SystemExit, match="scored once"):
             score.main()
+
+
+class FakeClaude:
+    """Answers with the number written in the message, and keeps every request."""
+    def __init__(self, stop_reason="end_turn"):
+        self.requests, self.stop_reason, self.messages = [], stop_reason, self
+
+    def create(self, **request):
+        self.requests.append(request)
+        number = request["messages"][0]["content"].split("\n")[1]
+        content = [Box(type="thinking", thinking=""), Box(type="text", text=json.dumps({"score": int(number)}))]
+        return Box(stop_reason=self.stop_reason, usage=Box(input_tokens=1000, output_tokens=100), content=content)
+
+
+def test_claude_reads_the_message_and_counts_the_cost():
+    client = FakeClaude()
+    score_, dollars, _ = claude.ask(client, "claude_help", "42")
+    assert score_ == 42 and dollars == pytest.approx(0.00015)
+    assert client.requests[0]["model"] == "claude-haiku-5-5"
+    assert score.WORDINGS["help"][score.CHOSEN["help"]][0] in client.requests[0]["messages"][0]["content"]
+    assert score.WORDINGS["feel"][score.CHOSEN["feel"]][0] in claude.QUESTIONS["claude_feel"]
+
+
+@pytest.mark.parametrize("client, text", [(FakeClaude("refusal"), "42"), (FakeClaude("max_tokens"), "42"), (FakeClaude(), "900")])
+def test_an_unusable_answer_is_not_a_score(client, text):
+    assert claude.ask(client, "claude_help", text)[0] is None
+
+
+def test_claude_is_never_asked_twice_and_stops_at_the_limit():
+    client, answers = FakeClaude(), {}
+    jobs = [(f"claude_help/t{n:03}/0", "claude_help", str(n)) for n in range(20)]
+    claude.ask_all(client, jobs, answers, lambda: None, 1)
+    claude.ask_all(client, jobs, answers, lambda: None, 1)
+    assert len(client.requests) == 20
+    assert [answers[key]["score"] for key, *_ in jobs] == list(range(20))
+    with pytest.raises(SystemExit, match="limit"):
+        claude.ask_all(FakeClaude(), jobs, {}, lambda: None, 0.001)
 
 
 def fake_data():

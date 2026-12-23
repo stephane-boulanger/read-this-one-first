@@ -59,3 +59,14 @@ Also shown, never used to pick a winner: messages to read before 9 in 10 urgent 
 - `src/explore.py` was written after the results, to understand why the small classifier is so far ahead. It changes no method and names no winner.
 - The time per message was measured on a laptop that was busy with other work.
 - The labels of the two AI readers stay in use: labelling 400 messages by hand was too long for the author. The author labelled the first 12 practice messages and gave the same 12 answers. Two of them had been quoted as examples in the instructions, so only 10 count. No test message was checked by hand.
+
+## Added on 23 December 2026, before Claude Haiku saw any message
+
+The results of the five methods above were already known. Messages, labels and wordings stay as they are.
+
+- Two methods are added, 6 and 7: Claude Haiku 5.5 is asked the 2023 question and the 2026 question, through the Anthropic SDK, one message at a time.
+- Same wordings as methods 3 and 5. Claude gives no probability, so it answers with a whole number from 0 to 100. No other wording is tried. The practice batch only checks that the program runs.
+- Effort is `low`. A message without a usable answer gets 0, which puts it last, and is counted.
+- Three comparisons are planned, all for method 7: against method 6 (same model, 2023 question), against method 5 (same question, small local model) and against method 4 (small classifier). Same rule as above to name a winner.
+- Both AI readers who labelled the messages were Claude Opus 5.6, from the same family as Claude Haiku. They could share the same blind spots. One check limits this: the 400 labels are also what the two writers, which are not Claude models, meant each message to be.
+- The test is asked once, and the result is published whatever it is. Spending stops at $0.50.
