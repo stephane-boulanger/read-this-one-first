@@ -43,3 +43,12 @@ Also shown, never used to pick a winner: messages to read before 9 in 10 urgent 
 - On the first 60 practice messages: stop if method 5 places more than 6 of 30 waiting messages ahead of an urgent one on average (chance gives 15), or if the word list is nearly perfect (1 or fewer).
 - On the 100 practice messages: stop if method 5 is not ahead of the word list.
 - The test is scored once. No wording, list or setting changes afterwards.
+
+## Added on 23 December 2026, after the practice batch and before the test
+
+- Labels in use: two AI readers read the 400 messages separately, without the writer's intention, and gave the same 400 answers. No third reader was needed.
+- Wordings kept, the best of three on the practice batch. Method 3: "How does this passenger feel?". Method 5: "Is someone at risk, or still stuck and in need of help today?".
+- Word list: five words removed (peur, pompier, malaise, tombé, froid), found on the practice batch at least as often in messages that can wait. This made the list better: 8.8 messages ahead on the 100 practice messages, 11.6 before.
+- Stops: on the first 60 messages, method 5 places 2.1 waiting messages ahead of an urgent one and the word list 6.6. On the 100, method 5 places 5.7 and the word list 8.8. No stop applies, the test goes on.
+- On the practice batch the small classifier is far ahead of every other method (0.9), measured on messages from one writer only.
+- Message followed on the page: t269, chosen from its text and arrival time.
