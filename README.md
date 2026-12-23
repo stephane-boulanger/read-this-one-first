@@ -32,11 +32,11 @@ question all 60.**
 | Order of arrival | 133 | 9 |
 
 - **The question matters.** With the 2026 question: 32 fewer messages ahead with Claude (likely range, a 98.75%
-  interval: 21 to 45), 24 fewer with the laptop model (10 to 37). But the laptop model needs as many messages to reach 9
-  in 10 urgent ones: 150, against 152.
+  interval: 21 to 45), 24 fewer with the laptop model (10 to 37). But with the laptop model, you still
+  read 150 messages to reach 9 in 10 urgent ones, against 152 with the 2023 question.
 - **The 2026 question has an advantage.** It is almost the rule used to write and label the messages: it asks for what
   this test measures.
-- **The gain comes from tone, all of it with Claude.** By design, 24 urgent messages are calm and 60 others furious.
+- **The gain comes from tone: all of it with Claude, most of it with the laptop model.** By design, 24 urgent messages are calm and 60 others furious.
   Without them, Claude gives 0 with both questions, the laptop model 13 (2023) and 8 (2026).
 - **A perfect score also means the test is too easy for Claude.** Two Claude readers labelled it. It promises nothing
   about real messages.
@@ -98,9 +98,12 @@ python src/claude.py --try "Je suis en fauteuil roulant sur le quai et l'ascense
 
 ## Where it comes from
 
-I started this idea in 2023 as a personal project, while I was working at SNCF Connect: paste a customer comment, get one
-word back, its sentiment. This version is rebuilt from scratch with fictional data; nothing in it comes from there.
-AI agents wrote the code; I set the question, the rules and the limits.
+I started this idea in 2023 as a personal project, while I was working on customer satisfaction at SNCF Connect: paste a
+customer comment, get one word back, its sentiment. The first three commits are
+[that 2023 version](https://github.com/stephane-boulanger/read-this-one-first/tree/bad37174135d8150655786555f195bd402cbd46e),
+with their real dates. I only took out an API key and the folder paths of my computer, and replaced my user name and e-mail
+address. The rest is rebuilt from scratch, with fictional data. Nothing in this repository comes from SNCF Connect.
+AI agents wrote the new code; I set the question, the rules and the limits.
 
 Same fictional company: [an agent that tests a survey before it is sent](https://github.com/stephane-boulanger/survey-test-agent).
 More advanced: [an agent that investigates hotel reviews](https://github.com/stephane-boulanger/guest-feedback-insights).
