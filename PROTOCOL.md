@@ -52,3 +52,9 @@ Also shown, never used to pick a winner: messages to read before 9 in 10 urgent 
 - Stops: on the first 60 messages, method 5 places 2.1 waiting messages ahead of an urgent one and the word list 6.6. On the 100, method 5 places 5.7 and the word list 8.8. No stop applies, the test goes on.
 - On the practice batch the small classifier is far ahead of every other method (0.9), measured on messages from one writer only.
 - Message followed on the page: t269, chosen from its text and arrival time.
+
+## Added on 23 December 2026, after the test
+
+- The test was scored once, on the labels of the two AI readers.
+- `src/explore.py` was written after the results, to understand why the small classifier is so far ahead. It changes no method and names no winner.
+- The time per message was measured on a laptop that was busy with other work.
