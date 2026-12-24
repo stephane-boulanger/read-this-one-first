@@ -47,6 +47,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top { display: grid; grid-template-columns: 420px 1fr; column-gap: 60px; align-items: end; }
 h1 { font-size: 74px; letter-spacing: -.015em; text-wrap: balance; }
 .intro { margin-top: 14px; color: var(--mist); max-width: 25em; }
+.fair { margin-top: 8px; font-size: 16px; line-height: 1.4; color: var(--mist); }
 .quote { position: relative; isolation: isolate; padding: 20px 32px 18px 28px; background: #fff; color: var(--ink); --cut: 28px; }
 .quote, .quote::before, .quote::after, dialog { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
 .quote::before, .quote::after { content: ""; position: absolute; z-index: -1; }
@@ -148,12 +149,17 @@ footer p + p { margin-top: 10px; }
 .two h2 { font-size: 30px; margin-bottom: 18px; }
 .two ul { list-style: none; padding: 0; }
 .two li { padding: 0 0 12px; }
+#comparisons > p { margin-top: 14px; }
 #comparisons li { padding: 0 0 5px; }
 .two h3 { font-size: 18px; margin: 14px 0 5px; }
 #stable { margin: 14px 0; }
 summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
 .two li b { font-weight: 700; }
 .fine { font-size: 16px; color: var(--slate); }
+.two table { border-collapse: collapse; margin: 12px 0; font-size: 16px; }
+.two th, .two td { padding: 5px 0 5px 18px; text-align: right; vertical-align: bottom; border-bottom: 1px solid #c5d0d4; }
+.two th:first-child { padding-left: 0; text-align: left; }
+.two tbody th { font-weight: 400; }
 footer { border-top: 1px solid #b7c6cd; margin-top: 60px; padding-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 72px; }
 footer h2 { font-size: 24px; margin-bottom: 10px; }
 footer a { display: inline-block; padding: 11px 0; margin-right: 24px; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
@@ -249,6 +255,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
       <div>
         <h1>Read this one first</h1>
         <p class="intro" id="intro"></p>
+        <p class="fair">The second question has a head start: it is almost the rule used to write the messages. Real ones may be harder.</p>
       </div>
       <div class="quote" id="letter">
         <p class="when" id="when"></p>
@@ -299,7 +306,10 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
       <h2>Is the 2026 question better on these messages?</h2>
       <p id="answer"></p>
       <details>
-        <summary>Show the seven comparisons</summary>
+        <summary>Show the measure set in the rules, and the seven comparisons</summary>
+        <p id="measure"></p>
+        <table id="ahead"></table>
+        <p id="laptop"></p>
         <div id="comparisons"></div>
         <p class="fine" id="proven"></p>
       </details>
@@ -469,7 +479,7 @@ const followed = byId[summary.followed];
 const early = (id) => methods[id].urgent_in_first_60;
 const best = (early("claude_help") === urgent.size ? "all " : "") + early("claude_help");
 $("reachedof").textContent = `of ${urgent.size} calls for help`;
-$("intro").textContent = `After a snow night, a fictional train company has ${total} messages. ${urgent.size} need help now. Read just ${urgent.size}: ask an AI how people feel, you reach ${early("claude_feel")}; ask who needs help, ${best}. Press a button.`;
+$("intro").textContent = `A night of snow, a fictional train company, ${total} fictional messages. ${urgent.size} need help now. Read just ${urgent.size}: ask an AI how people feel, you reach ${early("claude_feel")}; ask who needs help, ${best}. Press a button.`;
 $("when").innerHTML = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}. <button>Open the message</button>`;
 $("en").textContent = followed.en;
 $("fr").textContent = followed.fr;
@@ -489,16 +499,18 @@ $("line").innerHTML = compared("claude_help", "claude_feel").winner === "claude_
     <span>Claude saw no examples, but I chose the questions on ${EXAMPLES} messages marked “urgent” or “can wait”. A small free classifier that learned from those ${EXAMPLES} reaches ${early("small")}, and nothing leaves your computer.</span>`
   : "Same AI, same messages, two questions. This test does not prove that the 2026 question is better.";
 $("asked").textContent = `2023: “${DATA.questions.claude_feel}” 2026: “${DATA.questions.claude_help}” The second is almost the rule used to write and label the messages: it asks for exactly what this test measures.`;
-$("honest").textContent = methods.claude_help.ahead === 0 ? `A perfect score also means this test is too easy for Claude: fictional, clear messages, labelled by ${byAI ? "two AI readers that are Claude models too" : "one person"}. Real ones may be harder. The test does not check who is most serious among the ${urgent.size}: the passenger you follow is ${ordinal(methods.claude_help.followed_rank)}.` : "";
+$("honest").textContent = methods.claude_help.ahead === 0 ? `A perfect score also means this test is too easy for Claude: fictional, clear messages, labelled by ${byAI ? "two AI readers that are Claude models too" : "one person"}. The test does not check who is most serious among the ${urgent.size}: the passenger you follow is ${ordinal(methods.claude_help.followed_rank)}.` : "";
 
-$("lead").textContent = `For someone who needs help now, how many of the ${total - urgent.size} messages that can wait are placed ahead, on average? Lower is better.`;
+$("lead").textContent = `Read the first ${urgent.size} messages. How many of the ${urgent.size} people who need help do you reach?`;
 const amount = (n) => (n && Math.abs(n) < 10 ? String(+n.toFixed(1)) : String(Math.round(n))).replace("-", "\u2212");
-const ranked = [...summary.methods].sort((a, b) => a.ahead - b.ahead);
-const longest = Math.max(...ranked.map((m) => m.ahead), 1);
-$("bars").innerHTML = ranked.map((m) => `<div class="name ${m.id}">${NAMES[m.id]}</div><div class="bar ${m.id}"><i style="width:${(m.ahead / longest) * 86}%"></i><b>${amount(m.ahead)}</b></div>`).join("");
+const ranked = [...summary.methods].sort((a, b) => b.urgent_in_first_60 - a.urgent_in_first_60);
+$("bars").innerHTML = ranked.map((m) => `<div class="name ${m.id}">${NAMES[m.id]}</div><div class="bar ${m.id}"><i style="width:${(m.urgent_in_first_60 / urgent.size) * 86}%"></i><b>${m.urgent_in_first_60}</b></div>`).join("");
 
 const calm = (id) => amount(methods[id].ahead_without_calm_and_furious);
-$("also").textContent = `I asked for ${DATA.calm} calm people in trouble and ${DATA.furious} furious ones who can wait. With Claude, the whole gain comes from them: without them, both questions give ${calm("claude_help")} messages ahead. The laptop model gives ${calm("feel")} with the 2023 question and ${calm("help")} with the 2026 one, and with either question you must read about ${methods.help.read_for_9_in_10} messages to reach 9 in 10 urgent ones. With Claude: ${methods.claude_feel.read_for_9_in_10}, then ${methods.claude_help.read_for_9_in_10}.`;
+$("also").textContent = `The test has ${DATA.calm} calm people in trouble and ${DATA.furious} furious ones who can wait, on purpose.${calm("claude_feel") === "0" && calm("claude_help") === "0" ? " They explain the whole gap between Claude's two questions: without them, both put every urgent message first." : ""}${compared("help", "words").winner ? "" : " The laptop model, with the 2026 question, is not proven better than the word list."}`;
+$("measure").textContent = `The rules, written before the test, name a winner on another measure: for someone who needs help now, how many of the ${total - urgent.size} messages that can wait are placed ahead, on average. Lower is better.`;
+$("ahead").innerHTML = "<thead><tr><th scope=\"col\">Reading order</th><th scope=\"col\">Messages ahead</th><th scope=\"col\">To read before 9 in 10 urgent ones are seen</th></tr></thead><tbody>" + [...summary.methods].sort((a, b) => a.ahead - b.ahead).map((m) => `<tr><th scope="row">${NAMES[m.id]}</th><td>${amount(m.ahead)}</td><td>${m.read_for_9_in_10}</td></tr>`).join("") + "</tbody>";
+$("laptop").textContent = `Without the calm and the furious messages, the laptop model leaves ${calm("feel")} messages ahead with the 2023 question and ${calm("help")} with the 2026 one.`;
 
 const compare = (c) => {
   if (!c.winner) return `<b>Against ${inText(c.against)}:</b> no proven difference (${amount(c.low)} to ${amount(c.high)}).`;

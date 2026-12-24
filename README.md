@@ -15,11 +15,31 @@ both. The messages and the company are fictional.
 ## Result
 
 **Same AI, same messages. Read the first 60: the 2023 question reaches 33 of the 60 people who need help, the 2026
-question all 60.**
+question all 60.** The 2026 question has a head start: it is almost the rule used to write and label these fictional
+messages. Real ones may be harder.
 
 2023: *How does this passenger feel?* 2026: *Is someone at risk, or still stuck and in need of help today?*
 
-**Messages ahead**: how many that can wait come before an urgent one, on average. Lower is better.
+| Reading order | People who need help, in the first 60 messages |
+|---|--:|
+| **Claude Haiku, 2026 question** | **60 of 60** |
+| Small classifier, 100 labels | 56 |
+| Claude Haiku, 2023 question | 33 |
+| Order of arrival | 9 |
+
+- **Which to use here?** With 100 labelled messages (marked urgent or not): the small classifier. It is free, it runs on
+  your computer, and Claude is not clearly ahead of it. With no labelled messages: Claude, but messages go to Anthropic,
+  and I did choose the questions on 100 labelled ones.
+- **A perfect score also means the test is too easy for Claude.** Two Claude readers labelled it. It promises nothing
+  about real messages.
+- **The gap between Claude's two questions comes from tone.** By design, 24 urgent messages are calm, and 60 messages
+  that can wait are furious. Without them, both questions give a perfect order.
+
+<details>
+<summary>All seven orders, and the measure set in the rules</summary>
+
+The [rules](PROTOCOL.md) name a winner on another measure. **Messages ahead**: how many that can wait come before an urgent
+one, on average. Lower is better.
 
 | Reading order | Messages ahead | Urgent in the first 60 |
 |---|--:|--:|
@@ -31,19 +51,13 @@ question all 60.**
 | Laptop model, 2023 question | 51 | 25 |
 | Order of arrival | 133 | 9 |
 
-- **The question matters.** With the 2026 question: 32 fewer messages ahead with Claude (likely range, a 98.75%
-  interval: 21 to 45), 24 fewer with the laptop model (10 to 37). But with the laptop model, you still
-  read 150 messages to reach 9 in 10 urgent ones, against 152 with the 2023 question.
-- **The 2026 question has an advantage.** It is almost the rule used to write and label the messages: it asks for what
-  this test measures.
-- **The gain comes from tone: all of it with Claude, most of it with the laptop model.** By design, 24 urgent messages are calm and 60 others furious.
-  Without them, Claude gives 0 with both questions, the laptop model 13 (2023) and 8 (2026).
-- **A perfect score also means the test is too easy for Claude.** Two Claude readers labelled it. It promises nothing
-  about real messages.
-- **The small classifier is almost as good.** Claude wins by the written rule, but only just (0.03 to 5.9): a score of 0
-  cannot lose.
-- **Which to use here?** With 100 labelled messages (marked urgent or not): the small classifier, free, on your
-  computer. With none: Claude, but messages go to Anthropic, and I did choose the questions on 100 labelled ones.
+- With the 2026 question: 32 fewer messages ahead with Claude (likely range, a 98.75% interval: 21 to 45), 24 fewer with
+  the laptop model (10 to 37). But with the laptop model, you still read 150 messages to reach 9 in 10 urgent ones,
+  against 152 with the 2023 question.
+- Without the calm and furious messages, Claude gives 0 with both questions, the laptop model 13 (2023) and 8 (2026).
+- Claude wins against the small classifier by the written rule, but only just (0.03 to 5.9): a score of 0 cannot lose.
+
+</details>
 
 ## How it works
 
