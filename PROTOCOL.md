@@ -94,3 +94,7 @@ No message, label, score or winner changes. These points were missing.
 - The measure does not check the order among the 60 urgent messages. Claude Haiku with the 2026 question puts the followed passenger 57th, the small classifier 24th.
 - Another clue, found by `src/explore.py`: the train number 101 is in 45% of the urgent messages of the test and 6% of the others.
 - Both stability checks repeat the 2026 question only. The 2023 question was asked once per message.
+
+## Added on 24 December 2026, about how the results are shown
+
+No message, label, score or winner changes. The page and the README now show first how many of the 60 urgent messages are in the first 60 read, because it is easier to understand. This number still does not pick a winner. The measure that does, messages that can wait placed ahead, is one click below, with the seven comparisons.
