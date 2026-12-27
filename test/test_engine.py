@@ -1,6 +1,7 @@
 """Tests of the measure, the bootstrap, the small classifier and the summary. The model is not needed."""
 import json
 import random
+import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace as Box
@@ -253,3 +254,27 @@ def test_claude_scores_come_from_the_recorded_answers():
     recorded, answers = read("results/claude.json"), read("results/claude-answers.json")
     test = sorted((m for m in read("data/messages.json") if m["batch"] == "test"), key=lambda m: m["n"])
     assert recorded == claude.results(answers, [m["id"] for m in test[::10]])
+
+
+def test_the_readme_gives_the_recorded_figures():
+    read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").replace("\n> ", "\n").split())
+    messages = {m["id"]: m["en"] for m in read("data/messages.json")}
+    methods = {m["id"]: m for m in read("results/summary.json")["methods"]}
+    croissant, oxygen = "t073", "t024"
+    quotes = re.findall(r'"(…?)([^"]{60,}?)"', readme)[:2]
+    assert [bool(followed) for followed, _ in quotes] == [True, False]
+    for followed, quote in quotes:
+        assert quote in messages[croissant if followed else oxygen], quote
+    place = lambda method, i: methods[method]["order"].index(i) + 1
+    assert (f"the croissant ranked {place('claude_feel', croissant)}th, the oxygen concentrator "
+            f"{place('claude_feel', oxygen)}th") in readme
+    assert (f"the concentrator jumped to {place('claude_help', oxygen)}th, and the croissant fell to "
+            f"{place('claude_help', croissant)}th") in readme
+    reached = {name: m["urgent_in_first_60"] for name, m in methods.items()}
+    assert (f"all {reached['claude_help']} urgent messages made the top 60. With the wrong one, only "
+            f"{reached['claude_feel']} did") in readme
+    assert f"it found {reached['small']} of the 60" in readme
+    for row, name in (('today?"**', "claude_help"), ("100 labelled messages", "small"), ("Word list", "words"),
+                      ('feel?"', "claude_feel"), ("Order of arrival", "arrival")):
+        assert re.search(rf"{re.escape(row)} \| \**{reached[name]}\b", readme), row
