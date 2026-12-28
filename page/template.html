@@ -713,7 +713,7 @@ function draw() {
   };
   $("firsttitle").hidden = $("firsts").hidden = !listed;
   $("firsts").replaceChildren(...(listed ? [row(marked > 1 ? `1–${marked}` : 1, "Your “Read now” answers", false), ...ranked.slice(marked, marked + 5).filter((x) => x.m.now == null).map((x, i) => row(marked + i + 1, x.m.text, true))] : []));
-  $("column").hidden = demo || lesson.columns.length < 2;
+  $("column").hidden = demo || lesson.columns.length < 2 || done.length > 0; /* another column would lose the answers */
   $("after").hidden = demo;
   $("download").disabled = !score;
 }
@@ -763,8 +763,12 @@ $("other").onclick = () => { delete lessons.mine; $("mine").onclick(); };
 const MOST = 20000;
 function load(text, options) {
   const file = readMessages(text, options), found = file.items.length;
-  $("wrong").textContent = found < 10 ? `${found ? `Only ${found} message${found > 1 ? "s" : ""}` : "No message"} found. It needs at least 10.` : "";
-  if (found < 10) return;
+  $("wrong").textContent = "";
+  if (found < 10) {
+    $(lesson ? "says" : "wrong").textContent = `${found ? `Only ${found} message${found > 1 ? "s" : ""}` : "No message"} found. It needs at least 10.`;
+    if (lesson) $("pick").value = lesson.column;
+    return;
+  }
   file.items.length = Math.min(found, MOST);
   lessons.mine = newLesson(file, false);
   lessons.mine.again = (column) => load(text, { ...options, column });

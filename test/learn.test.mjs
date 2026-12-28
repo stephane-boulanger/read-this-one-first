@@ -79,6 +79,14 @@ test("files that went wrong in the first review", () => {
   assert.equal(readMessages("id,text\n" + "1,hello there\n".repeat(150000)).items.length, 150000)
 })
 
+test("files that went wrong in the second review", () => {
+  const mail = "Hello, the heating in my berth stopped; nobody came\n".repeat(50).trim(), mails = readMessages("id,subject,description\n" + Array.from({ length: 60 }, (_, i) => `${i},No heating,"${mail} ${i}"`).join("\n"))
+  assert.equal(mails.items.length, 60); assert.equal(mails.items[0].text, mail + " 0")
+  assert.deepEqual(texts("Horodateur,Avis\n10/12/2026 08:00:01,Froid\n10/12/2026 08:00:02,Très bien\n10/12/2026 08:00:03,Pas mal"), ["Froid", "Très bien", "Pas mal"])
+  assert.deepEqual(texts("•\tNo heating\n•\tCold food", { plain: true }), ["•\tNo heating", "•\tCold food"])
+  const start = performance.now(); for (let i = 0; i < 300; i++) terms("รถไฟติดอยู่ในหิมะ".repeat(60)); assert.ok(performance.now() - start < 1500)
+})
+
 test("a quote that is never closed does not swallow the next messages", () => {
   const open = readMessages("\"Your train is cancelled\nHelp me\nthe sign says \"wait\"\n\"two\nlines\"\nbye", { plain: true })
   assert.deepEqual(open.items.map(m => m.text), ["\"Your train is cancelled", "Help me", "the sign says \"wait\"", "two\nlines", "bye"])

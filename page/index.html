@@ -456,9 +456,10 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
 // Pure functions, tested in test/learn.test.mjs. src/page.py copies them into the page
 
 // Words and pairs of words, without accents: the same as TfidfVectorizer(ngram_range=(1, 2), strip_accents="unicode")
+const pairs = signs => signs.slice(1).map((sign, i) => signs[i] + sign)
 function terms(text) {
   const found = text.toLowerCase().normalize("NFKD").replace(/\p{Mn}/gu, "").match(/[\p{L}\p{N}_]{2,}/gu) ?? [], count = new Map()
-  const words = found.flatMap(w => /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{sc=Thai}]/u.test(w) ? [...w].slice(1).map((c, i) => [...w][i] + c) : w) // no spaces between words: pairs of signs
+  const words = found.flatMap(w => /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{sc=Thai}]/u.test(w) ? pairs([...w]) : w) // no spaces between words: pairs of signs
   for (const t of [...words, ...words.slice(1).map((w, i) => words[i] + " " + w)]) count.set(t, (count.get(t) ?? 0) + 1)
   return count
 }
@@ -537,10 +538,10 @@ function decode(bytes) {
 }
 
 // Rows of cells. A quote opens a cell only if it is closed at the end of the cell. raw: each line as written, to give it back unchanged
-function readTable(text, cut) {
+function readTable(text, cut, most = Infinity) {
   const rows = [], raw = [], quoted = new RegExp(` *"([^"]*(?:""[^"]*)*)" *(?=${cut}|\r|\n|$)`, "y")
   let row = [], start = 0, i = 0
-  while (i < text.length) {
+  while (i < text.length && rows.length < most) {
     quoted.lastIndex = i; const cell = quoted.exec(text), from = i
     if (cell) i = quoted.lastIndex; else while (i < text.length && !(cut + "\r\n").includes(text[i])) i++
     row.push((cell ? cell[1].replaceAll('""', '"') : text.slice(from, i)).trim())
@@ -553,15 +554,16 @@ function readTable(text, cut) {
 
 // The separator that cuts most lines like the first one. None: a single column
 function separator(text) {
-  const like = cut => { const { rows } = readTable(text.slice(0, 20000), cut), n = rows.filter(r => r.length === rows[0].length).length; return rows[0]?.length > 1 && n > rows.length / 2 ? n : 0 }
+  const like = cut => { const { rows } = readTable(text, cut, 200), n = rows.filter(r => r.length === rows[0].length).length; return rows[0]?.length > 1 && n > rows.length / 2 ? n : 0 }
   return ["\t", ";", ","].reduce((a, b) => like(b) > like(a) ? b : a)
 }
 
-// The messages are in the column with the most different text. A code or a web address, without spaces, is not text
-const isCode = v => /^[!-~]*$/.test(v), isValue = v => /^[\d\s.,:/-]+$/.test(v)
+// The messages are in the column with the most different text. A code, a web address or a date is not text
+const isCode = v => /^[!-~]*$/.test(v) || v.replace(/\D/g, "").length * 3 > v.length, isValue = v => /^[\d\s.,:/-]+$/.test(v)
 function readMessages(text, { plain = false, column } = {}) {
   text = text.replace(/^\uFEFF?(sep=.(\r\n|\r|\n))?/i, "")
-  const lines = plain && !/^[^\n"]*\t/.test(text), cut = lines ? "\0" : plain ? "\t" : separator(text), { rows, raw } = readTable(text, cut)
+  const lines = plain && !/^[^\n\t"]*[\p{L}\p{N}][^\n\t"]*\t/u.test(text), // a bullet and a tab, from Word, are not a table
+     cut = lines ? "\0" : plain ? "\t" : separator(text), { rows, raw } = readTable(text, cut)
   const width = rows.reduce((w, r) => Math.max(w, r.length), 0), columns = Array.from({ length: width }, (_, i) => i)
   const amount = columns.map(i => [...new Set(rows.slice(1).map(r => r[i] ?? ""))].reduce((sum, v) => sum + (isCode(v) ? 0 : v.length), 0)), best = column ?? Math.max(0, amount.indexOf(Math.max(...amount)))
   // Titles: short, and no number or date among them. Qualtrics adds two more lines, the last one with "ImportId"
@@ -837,7 +839,7 @@ function draw() {
   };
   $("firsttitle").hidden = $("firsts").hidden = !listed;
   $("firsts").replaceChildren(...(listed ? [row(marked > 1 ? `1–${marked}` : 1, "Your “Read now” answers", false), ...ranked.slice(marked, marked + 5).filter((x) => x.m.now == null).map((x, i) => row(marked + i + 1, x.m.text, true))] : []));
-  $("column").hidden = demo || lesson.columns.length < 2;
+  $("column").hidden = demo || lesson.columns.length < 2 || done.length > 0; /* another column would lose the answers */
   $("after").hidden = demo;
   $("download").disabled = !score;
 }
@@ -887,8 +889,12 @@ $("other").onclick = () => { delete lessons.mine; $("mine").onclick(); };
 const MOST = 20000;
 function load(text, options) {
   const file = readMessages(text, options), found = file.items.length;
-  $("wrong").textContent = found < 10 ? `${found ? `Only ${found} message${found > 1 ? "s" : ""}` : "No message"} found. It needs at least 10.` : "";
-  if (found < 10) return;
+  $("wrong").textContent = "";
+  if (found < 10) {
+    $(lesson ? "says" : "wrong").textContent = `${found ? `Only ${found} message${found > 1 ? "s" : ""}` : "No message"} found. It needs at least 10.`;
+    if (lesson) $("pick").value = lesson.column;
+    return;
+  }
   file.items.length = Math.min(found, MOST);
   lessons.mine = newLesson(file, false);
   lessons.mine.again = (column) => load(text, { ...options, column });
