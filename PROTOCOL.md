@@ -98,3 +98,13 @@ No message, label, score or winner changes. These points were missing.
 ## Added on 24 December 2026, about how the results are shown
 
 No message, label, score or winner changes. The page and the README now show first how many of the 60 urgent messages are in the first 60 read, because it is easier to understand. This number still does not pick a winner. The measure that does, messages that can wait placed ahead, is one click below, with the seven comparisons.
+
+## Added on 28 December 2026, about the part where the visitor teaches the classifier
+
+No message, label, recorded score or winner changes.
+
+- The page now trains method 4, the small classifier, in the browser, on the visitor's answers. With the 100 practice messages, it gives the recorded scores within 0.0002.
+- The order of the questions was chosen on the practice batch only, among five: random, the highest score, the least certain, and two mixes. "The least certain" was the best after 40 answers (95% against 91% for random) and as good as random before 20.
+- It was then tried on the 300 test messages, with the labels as the visitor's answers. A first try with 20 random orders gave 72% of the urgent messages in the first 60 after 20 answers, and 90% after 40. A second set of 20 gave about 76% after 20. To settle it, 400 random orders were run: 54% after 10 answers, 75% after 20, 85% after 30, 91% after 40. These are the published figures.
+- The messages already answered count in these figures: an urgent one goes to the top as soon as it is marked.
+- A real visitor will not answer exactly like the labels. The demo on the page starts with two chosen messages, one of each kind, so its figures differ.

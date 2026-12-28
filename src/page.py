@@ -6,6 +6,7 @@ from claude import QUESTIONS
 
 ROOT = Path(__file__).resolve().parent.parent
 MARK = "/*DATA*/null"
+LEARN = "/*LEARN*/"
 
 
 def build():
@@ -23,7 +24,8 @@ def build():
         "summary": read("results/summary.json"),
     }
     template = (ROOT / "page/template.html").read_text(encoding="utf-8")
-    assert template.count(MARK) == 1
+    assert template.count(MARK) == template.count(LEARN) == 1
+    template = template.replace(LEARN, (ROOT / "page/learn.js").read_text(encoding="utf-8"))
     return template.replace(MARK, json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
 
 

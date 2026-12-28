@@ -45,7 +45,17 @@ one, on average. Lower is better.
    0.8 seconds each, for one question.
 2. The free model, [GLiNER2.5-multi-Decide](https://huggingface.co/fastino/GLiNER2.5-multi-Decide), runs on a laptop.
    The small classifier only counts words.
-3. The page replays recorded answers: no key, no API call.
+3. The train replays recorded answers: no key, no API call.
+
+## Teach it yourself, on the page
+
+- The classifier is the one of the test, written again in JavaScript (`page/learn.js`). Trained on the same 100 messages, it
+  gives the scores recorded with Python, within 0.0002, and the same 56 of 60. A test checks it.
+- After one answer of each kind, it asks about the message it is least sure of. I chose this on the practice messages.
+- On the 300 messages, with the labels as answers: 75% of the urgent ones are in the first 60 after 20 answers, 91% after 40.
+  These are averages over 400 random orders, and the messages already answered count.
+- It takes a CSV or text file, or pasted lines, up to 20,000 messages. The page has a rule (Content-Security-Policy) that
+  blocks its network requests, so your messages stay in the tab. Close it, and they are gone.
 
 ## How it was tested
 

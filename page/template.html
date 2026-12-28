@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Read this one first</title>
 <meta property="og:type" content="website">
@@ -47,7 +48,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top { display: grid; grid-template-columns: 420px 1fr; column-gap: 60px; align-items: end; }
 h1 { font-size: 74px; letter-spacing: -.015em; text-wrap: balance; }
 .intro { margin-top: 14px; color: var(--mist); max-width: 25em; }
-.fair { margin-top: 8px; font-size: 16px; line-height: 1.4; color: var(--mist); }
+.cta { display: inline-block; margin-top: 14px; padding: 11px 20px; border-radius: 8px; background: var(--lamp); color: var(--ink); font-weight: 700; text-decoration: none; }
+.cta:hover { background: #ffc46f; }
 .quote { position: relative; isolation: isolate; padding: 20px 32px 18px 28px; background: #fff; color: var(--ink); --cut: 28px; }
 .quote, .quote::before, .quote::after, dialog { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
 .quote::before, .quote::after { content: ""; position: absolute; z-index: -1; }
@@ -132,6 +134,56 @@ input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; backgro
 .unread .open { margin-top: 14px; justify-self: start; grid-column: 2; }
 .open:disabled { opacity: .55; cursor: default; }
 
+/* Teach it */
+.teach { margin-top: 64px; padding-bottom: 34px; scroll-margin-top: 20px; }
+.teach h2:focus { outline: none; }
+.source { display: inline-grid; grid-template-columns: auto auto; gap: 2px; margin-top: 22px; border: 2px solid var(--mist); border-radius: 10px; overflow: hidden; background: var(--mist); }
+.source button { min-height: 48px; padding: 8px 20px; border: 0; background: var(--night); font-weight: 600; }
+.source button:hover { background: var(--body); }
+.source button[aria-pressed=true] { background: var(--snow); color: var(--ink); }
+.source button:focus-visible { outline-offset: -7px; }
+.source button[aria-pressed=true]:focus-visible { outline-color: var(--ink); }
+.load { max-width: 720px; margin-top: 22px; }
+.load > label, .column, #find label { display: block; font-weight: 600; }
+textarea, #word, select { width: 100%; margin-top: 8px; padding: 10px 12px; border: 2px solid var(--pane); border-radius: 8px; background: var(--snow); color: var(--ink); font: 17px/1.45 var(--text); }
+.teach .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.file { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.file:focus-within { outline: 3px solid var(--snow); outline-offset: 3px; }
+.safe { margin-top: 14px; color: var(--mist); }
+.wrong:not(:empty) { margin-top: 12px; padding: 10px 14px; border-left: 4px solid var(--lamp); background: var(--body); }
+.lesson { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 44px; align-items: start; margin-top: 24px; }
+.card { padding: 22px 26px; border-radius: 10px; background: var(--paper); color: var(--ink); }
+.card :focus-visible { outline-color: var(--ink); }
+.card .meta { font-size: 16px; font-weight: 600; color: var(--slate); }
+.asked { height: 246px; margin-top: 8px; overflow: auto; overflow-wrap: anywhere; white-space: pre-line; }
+.asked .en { font-size: 21px; line-height: 1.38; }
+.asked .fr { margin-top: 10px; color: var(--slate); }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.answers button { min-height: 60px; border: 2px solid var(--ink); border-radius: 8px; background: none; font-size: 20px; font-weight: 700; }
+#yes { background: var(--lamp); border-color: var(--lamp-ink); }
+.answers button:hover { box-shadow: 0 0 0 3px #13242d33; }
+.small { display: flex; justify-content: space-between; margin-top: 6px; }
+.small button { min-height: 44px; padding: 0 8px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.small button:disabled, .answers button:disabled { opacity: .45; cursor: default; }
+#find { margin-top: 8px; padding-top: 12px; border-top: 1px solid #cfc6b0; font-size: 16px; }
+#find div { display: flex; gap: 8px; } #find button { margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 8px; background: none; font-weight: 600; white-space: nowrap; }
+.tally b { font: 700 88px/.9 var(--sign); color: var(--lamp); }
+.tally span { font: 700 25px/1.2 var(--sign); }
+.says { min-height: 2.9em; margin-top: 10px; color: var(--mist); }
+.strip { position: relative; height: 220px; margin-top: 8px; border-radius: 6px; background: linear-gradient(var(--body) 20%, #0f2029 20%); }
+.strip i { position: absolute; top: 0; left: 0; width: calc(100% / 30); height: 10%; padding: 3px 2px; background: var(--pane) content-box; opacity: .5; transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%)); transition: transform .8s cubic-bezier(.6, 0, .2, 1); }
+.strip i.now { z-index: 1; background-color: var(--lamp); opacity: 1; }
+.caption { margin-top: 8px; font-size: 16px; color: var(--mist); }
+.teach [hidden] { display: none; }
+.learned h3 { margin-top: 20px; font-size: 18px; }
+.firsts { margin-top: 6px; padding: 0; list-style: none; }
+.firsts li { display: grid; grid-template-columns: 1.2em 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid #35525f; font-size: 16px; }
+.firsts li span { color: var(--lamp); font-weight: 700; }
+.firsts li p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.column { margin-top: 16px; font-size: 16px; } .column select { width: auto; max-width: 100%; margin: 0 0 0 6px; padding: 6px 8px; }
+.learned > .acts { margin-top: 18px; }
+
 /* Day */
 .day { padding: 52px 28px 40px; }
 .lead { max-width: 36em; margin: 16px 0 34px; font-size: 20px; }
@@ -162,7 +214,7 @@ summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
 .two tbody th { font-weight: 400; }
 footer { border-top: 1px solid #b7c6cd; margin-top: 60px; padding-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 72px; }
 footer h2 { font-size: 24px; margin-bottom: 10px; }
-footer a { display: inline-block; padding: 11px 0; margin-right: 24px; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
+footer a, .plain { display: inline-block; padding: 11px 0; margin-right: 24px; color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
 
 dialog { margin: auto; width: min(620px, calc(100vw - 32px)); padding: 32px; border: 0; border-top: 9px solid #8ba0ab; background: var(--paper); color: var(--ink); --cut: 34px; }
 dialog.now { border-top-color: var(--lamp); }
@@ -179,6 +231,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .place { order: 0; }
   .noonbox, .two, footer { grid-template-columns: 1fr; row-gap: 32px; }
   .intro { max-width: none; }
+  .lesson { grid-template-columns: minmax(0, 1fr); gap: 26px; }
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
@@ -223,6 +276,17 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .unread .open { grid-column: 1 / -1; justify-self: stretch; }
   .unread p { font-size: 18px; }
   h2 { font-size: 34px; }
+  .cta { margin-top: 10px; padding: 8px 16px; }
+  .teach { margin-top: 48px; }
+  .source { display: grid; }
+  .source button { padding: 8px 6px; font-size: 16px; }
+  .card { padding: 16px; }
+  .asked { height: 218px; }
+  .asked .en { font-size: 18px; }
+  .strip { height: 160px; }
+  .strip i { padding: 2px 1.5px; }
+  .tally b { font-size: 64px; }
+  .tally span { font-size: 21px; }
   .bars { grid-template-columns: 1fr; gap: 2px; }
   .bar { margin-bottom: 14px; }
   .two { margin-top: 44px; }
@@ -230,11 +294,13 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   dialog .en { font-size: 18px; }
   dialog .acts { bottom: -22px; margin: 8px -22px -22px; padding: 12px 22px 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .moving .window { transition: none; } .flakes::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .moving .window, .strip i { transition: none; } .flakes::before { animation: none; } }
 #dtitle:focus { outline: none; }
 @media (forced-colors: active) {
   .window i { border: 1px solid CanvasText; }
-  .window.now i { background: Highlight; forced-color-adjust: none; }
+  .window.now i, .strip i.now { background: Highlight; forced-color-adjust: none; }
+  .strip i { border: 1px solid CanvasText; }
+  .source button[aria-pressed=true] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .bar i { border: 1px solid CanvasText; background: CanvasText; forced-color-adjust: none; }
   .questions button[aria-pressed=true], .more button[aria-pressed=true] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .questions button[aria-pressed=true] small { color: HighlightText; }
@@ -255,7 +321,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
       <div>
         <h1>Read this one first</h1>
         <p class="intro" id="intro"></p>
-        <p class="fair">The second question has a head start: it is almost the rule used to write the messages. Real ones may be harder.</p>
+        <a class="cta" href="#teach">Teach it yourself</a>
       </div>
       <div class="quote" id="letter">
         <p class="when" id="when"></p>
@@ -292,6 +358,39 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
     <p class="line" id="line"></p>
     <p class="honest" id="asked"></p>
     <p class="honest" id="honest"></p>
+
+    <section class="teach" id="teach">
+      <h2 tabindex="-1" id="teachtitle">Now teach it yourself</h2>
+      <p class="honest">Which messages would you read now? Answer a few. A small classifier learns from you, in this browser tab, and sorts all the others. Then try it on your own messages.</p>
+      <div class="source" role="group" aria-label="Messages to sort">
+        <button id="demo" aria-pressed="true">Try with the 300 messages</button><button id="mine" aria-pressed="false">Use my own messages</button>
+      </div>
+      <div class="load" id="load" hidden>
+        <label for="paste">Paste your messages, one per line</label>
+        <textarea id="paste" rows="5" spellcheck="false"></textarea>
+        <div class="acts"><button class="open" id="usepaste">Sort these messages</button><label class="open file">Open a CSV or text file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label></div>
+        <p class="safe">Your messages stay in this tab: the page is not allowed to make any network request.</p>
+        <p class="wrong" id="wrong" role="alert"></p>
+      </div>
+      <div class="lesson" id="lesson">
+        <div class="card" id="card">
+          <p class="meta" id="asknumber"></p>
+          <div class="asked" id="askedtext" tabindex="0" role="group" aria-label="The message" aria-live="polite"><p class="en" id="asken"></p><p class="fr" id="askfr" lang="fr"></p></div>
+          <div class="answers"><button id="yes">Read now</button><button id="no">Can wait</button></div>
+          <div class="small"><button id="skip">Skip</button><button id="undo">Undo</button></div>
+          <form id="find" hidden><label for="word">Looking for an urgent one? Search a word</label><div><input id="word" autocomplete="off"><button>Show me one</button></div></form>
+        </div>
+        <div class="learned">
+          <div role="status"><p class="tally"><b id="tally"></b> <span id="tallytext"></span></p><p class="says" id="says"></p></div>
+          <div class="strip" id="strip" role="img"></div>
+          <p class="caption" id="caption">One square, one message. The first to read are at the top, the lit ones need help now.</p>
+          <h3 id="firsttitle">Read these first</h3>
+          <ol class="firsts" id="firsts"></ol>
+          <label class="column" id="column" hidden>Not the right text? The message is in <select id="pick"></select></label>
+          <div class="acts" id="after" hidden><button class="open" id="download">Download the sorted list</button><button class="open" id="other">Load other messages</button></div>
+        </div>
+      </div>
+    </section>
   </div>
   <svg class="drift" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#eef3f4" d="M0 34C170 4 330 8 520 30s330 26 480 6 200-22 280-12v36H0z"/></svg>
 </div>
@@ -317,14 +416,9 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
       <p>To use Claude, you send every message to Anthropic. The other methods stay on your computer.</p>
     </section>
     <section>
-      <h2>What this does not show</h2>
-      <ul>
-        <li id="clues"></li>
-        <li id="who"></li>
-        <li id="night"></li>
-        <li id="share"></li>
-        <li>No train company has tested it. Phone calls, requests on board and messages written to trick the AI are not covered.</li>
-      </ul>
+      <h2>On real messages</h2>
+      <p>They will probably be harder: these are fictional, clear, and labelled by two AI readers.</p>
+      <p><a class="plain" href="https://github.com/stephane-boulanger/read-this-one-first/blob/main/docs/details.md">All the numbers, the method and the limits</a></p>
     </section>
   </div>
   <footer>
@@ -353,6 +447,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
 </dialog>
 
 <script>
+/*LEARN*/
 const DATA = /*DATA*/null;
 const { messages, summary } = DATA;
 const $ = (id) => document.getElementById(id);
@@ -486,12 +581,6 @@ $("fr").textContent = followed.fr;
 $("keynow").textContent = `${urgent.size} need help now`;
 $("keywait").textContent = `${total - urgent.size} can wait`;
 const byAI = summary.labels_by === "ai_readers";
-const has = (word, now) => { const part = messages.filter((m) => urgent.has(m.id) === now); return Math.round(100 * part.filter((m) => m.fr.toLowerCase().includes(word)).length / part.length); };
-$("clues").innerHTML = `The messages give clues away. <i lang="fr">Depuis</i> (since) is in ${has("depuis", true)}% of the urgent ones and ${has("depuis", false)}% of the others; train number 101, in ${has("101", true)}% and ${has("101", false)}%. Urgent ones are also longer.`;
-$("who").textContent = byAI ? "Both AI readers who labelled the messages are Claude Opus 5.6, the same family as Claude Haiku. They could share blind spots. The labels match what the two AI writers (OpenAI Codex, Google Antigravity) meant, but all had the same rule: this shows clear messages, not correct labels."
-  : "One person decided who needs help now. Another may disagree.";
-$("night").textContent = `The small classifier learned from ${EXAMPLES} messages about the same night, and the questions were chosen on them. On another night, both may do worse.`;
-$("share").textContent = `One message in ${Math.round(total / urgent.size)} needs help now. That share is a choice, not a real-life figure.`;
 
 const compared = (method, against) => summary.comparisons.find((c) => c.method === method && c.against === against);
 $("line").innerHTML = compared("claude_help", "claude_feel").winner === "claude_help"
@@ -567,6 +656,131 @@ train.onkeydown = (e) => {
   windows[to].focus();
 };
 new ResizeObserver(layout).observe(train);
+
+/* Teach it: each answer trains the small classifier again. The visitor's text is only ever written with textContent */
+const DEMO_FIRST = ["t073", "t024"]; /* a cold croissant, then an oxygen machine: one of each, so it learns at once */
+const lamps = Object.fromEntries(messages.map((m) => { const lamp = document.createElement("i"); lamp.classList.toggle("now", urgent.has(m.id)); return [m.id, lamp]; }));
+$("strip").append(...Object.values(lamps));
+const lessons = {};
+let lesson = null;
+
+const newLesson = (file, demo) => {
+  const line = shuffled(file.items);
+  if (demo) line.sort((a, b) => DEMO_FIRST.includes(b.id) - DEMO_FIRST.includes(a.id) || DEMO_FIRST.indexOf(a.id) - DEMO_FIRST.indexOf(b.id));
+  return { ...file, demo, line, done: [], score: null, asking: line[0] };
+};
+
+function relearn() {
+  lesson.score = learn(lesson.items.filter((m) => m.now != null));
+}
+
+function draw() {
+  const { items, demo, done, score, asking } = lesson, ranked = readingOrder(items, score), answers = done.filter((m) => m.now != null), n = answers.length;
+  $("asknumber").textContent = asking ? (n ? `${n} answered` : "Your first message") : "No message left to ask about";
+  $("asken").textContent = asking?.text ?? "";
+  $("askfr").textContent = asking?.fr ?? "";
+  $("askedtext").scrollTop = 0;
+  for (const id of ["yes", "no", "skip"]) $(id).disabled = !asking;
+  $("undo").disabled = !done.length;
+  const yes = answers.some((m) => m.now), no = answers.some((m) => !m.now);
+  $("find").hidden = demo || yes;
+
+  const reached = demo && ranked.slice(0, urgent.size).filter((x) => urgent.has(x.m.id)).length;
+  $("tally").textContent = demo ? reached : items.length.toLocaleString("en-US");
+  $("tallytext").textContent = demo ? `of the ${urgent.size} calls for help are in the first ${urgent.size}` : score ? "messages in your order" : "messages to sort";
+  $("says").textContent = score ? `Learned from ${n} answers. ${!asking ? "" : demo || n >= 40 ? "It now asks about the message it is least sure of." : "With the train messages, 20 answers put 3 in 4 urgent ones in the top 60 of 300, and 40 answers 9 in 10."}`
+    : yes ? "Now it needs one message that can wait." : no ? "Now it needs one message to read now." : demo ? "In order of arrival, for now. Your answers move the lights." : "It learns as soon as you give one answer of each kind.";
+
+  $("strip").hidden = $("caption").hidden = !demo;
+  if (demo) {
+    ranked.forEach((x, i) => { lamps[x.m.id].style.setProperty("--c", i % 30); lamps[x.m.id].style.setProperty("--r", Math.floor(i / 30)); });
+    $("strip").setAttribute("aria-label", `The ${items.length} messages in your order. ${reached} of the ${urgent.size} lit ones are in the first two rows.`);
+  }
+  $("firsttitle").hidden = $("firsts").hidden = !score;
+  $("firsts").replaceChildren(...(score ? ranked.filter((x) => x.m.now == null).slice(0, 5) : []).map((x, i) => {
+    const li = document.createElement("li"), mark = document.createElement("span"), text = document.createElement("p");
+    mark.textContent = i + 1; text.textContent = text.title = x.m.text;
+    li.append(mark, text);
+    return li;
+  }));
+  $("column").hidden = demo || lesson.columns.length < 2;
+  $("after").hidden = demo;
+  $("download").disabled = !score;
+}
+
+function answer(now) {
+  const m = lesson.asking;
+  m.now = now;
+  lesson.done.push(m);
+  relearn();
+  lesson.asking = nextQuestion(lesson.line, lesson.score);
+  draw();
+}
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("skip").onclick = () => {
+  lesson.asking.skipped = true;
+  lesson.done.push(lesson.asking);
+  lesson.asking = nextQuestion(lesson.line, lesson.score);
+  draw();
+};
+$("undo").onclick = () => {
+  lesson.asking = lesson.done.pop();
+  delete lesson.asking.now; delete lesson.asking.skipped;
+  relearn();
+  draw();
+};
+$("find").onsubmit = (e) => {
+  e.preventDefault();
+  const word = [...terms($("word").value).keys()].pop(), found = word && lesson.line.find((m) => m.now == null && m !== lesson.asking && [...m.count.keys()].some((t) => t.includes(word)));
+  if (found) { delete found.skipped; lesson.asking = found; draw(); }
+  $("says").textContent = found ? "Found one. Would you read it now?" : "No other message with this word.";
+};
+
+function open(name) {
+  lesson = lessons[name];
+  $("demo").setAttribute("aria-pressed", name === "demo");
+  $("mine").setAttribute("aria-pressed", name === "mine");
+  $("load").hidden = !!lesson;
+  $("lesson").hidden = !lesson;
+  if (lesson) draw();
+}
+$("demo").onclick = () => open("demo");
+$("mine").onclick = () => { open("mine"); if (!lesson) $("paste").focus(); };
+$("other").onclick = () => { delete lessons.mine; $("mine").onclick(); };
+
+const MOST = 20000;
+function load(text, options) {
+  const file = readMessages(text, options), found = file.items.length;
+  $("wrong").textContent = found < 10 ? `${found ? `Only ${found} message${found > 1 ? "s" : ""}` : "No message"} found. It needs at least 10.` : "";
+  if (found < 10) return;
+  file.items.length = Math.min(found, MOST);
+  lessons.mine = newLesson(file, false);
+  lessons.mine.again = (column) => load(text, { ...options, column });
+  $("pick").replaceChildren(...file.columns.map((name, i) => new Option(name.slice(0, 60), i, false, i === file.column)));
+  open("mine");
+  if (found > MOST) $("says").textContent = `The page takes the first ${MOST.toLocaleString("en-US")} of your ${found.toLocaleString("en-US")} messages.`;
+  $("teachtitle").focus({ preventScroll: true });
+}
+$("usepaste").onclick = () => load($("paste").value, { plain: true });
+$("file").onchange = async () => {
+  const [file] = $("file").files;
+  if (!file) return;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  $("file").value = "";
+  if ((bytes[0] === 80 && bytes[1] === 75) || (bytes[0] === 0xD0 && bytes[1] === 0xCF)) $("wrong").textContent = "This is an Excel workbook. In Excel, choose Save As, then CSV, and open that file.";
+  else load(decode(bytes), { plain: /\.txt$/i.test(file.name) });
+};
+$("pick").onchange = () => lessons.mine.again(+$("pick").value);
+$("download").onclick = () => {
+  const link = document.createElement("a"), tab = lesson.cut === "\t";
+  link.href = URL.createObjectURL(new Blob([sortedFile(lesson, lesson.score)], { type: "text/csv" }));
+  link.download = `sorted-messages.${tab ? "tsv" : "csv"}`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+lessons.demo = newLesson({ items: messages.map((m) => ({ id: m.id, text: m.en, fr: m.fr, count: terms(m.fr) })) }, true);
+open("demo");
 update();
 layout();
 </script>
