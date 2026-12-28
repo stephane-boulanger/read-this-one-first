@@ -21,4 +21,5 @@ jobs:
           cache-dependency-path: requirements-test.txt
       - run: pip install -r requirements-test.txt
       - run: python -m pytest -q test
+      - run: node --test test/learn.test.mjs
       - run: python src/evaluate.py && python src/page.py && git diff --exit-code # the published numbers and page come from the recorded scores

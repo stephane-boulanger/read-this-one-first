@@ -14,9 +14,11 @@ help: the concentrator jumped to 26th, and the croissant fell to 137th.
 
 **With the right question, all 60 urgent messages made the top 60. With the wrong one, only 33 did.**
 
-[**Try the demo**](https://stephane-boulanger.github.io/read-this-one-first/) and watch the train put itself in order.
+[**Try the demo**](https://stephane-boulanger.github.io/read-this-one-first/) and watch the train put itself in order. Then teach
+it yourself: say which messages you would read now, and a small classifier learns from your answers and sorts the rest. It
+also works on your own messages, and they never leave your browser.
 
-![The windows of a night train change place, and the lit ones, people who need help, gather at the front](docs/demo.gif)
+![The windows of a night train change place, and the lit ones, people who need help, gather at the front. Then a visitor answers a few messages, and the small classifier sorts the rest](docs/demo.gif)
 
 ## Why I built it
 
@@ -50,12 +52,12 @@ Real messages will probably be harder, and the better question is close to the r
 
 ## Run it
 
-You need Python 3.12 or later. No API key: the recorded answers are in the repository.
+You need Python 3.12 or later, and Node 20 or later for the tests of the page. No API key: the recorded answers are in the repository.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-test.txt
-python -m pytest -q test
+python -m pytest -q test && node --test test/learn.test.mjs
 python src/evaluate.py && python src/page.py
 ```
 
