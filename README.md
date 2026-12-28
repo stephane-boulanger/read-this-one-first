@@ -18,7 +18,7 @@ help: the concentrator jumped to 26th, and the croissant fell to 137th.
 it yourself: say which messages you would read now, and a small classifier learns from your answers and sorts the rest. It
 also works on your own messages, and they never leave your browser.
 
-![The windows of a night train change place, and the lit ones, people who need help, gather at the front](docs/demo.gif)
+![The windows of a night train change place, and the lit ones, people who need help, gather at the front. Then a visitor answers a few messages, and the small classifier sorts the rest](docs/demo.gif)
 
 ## Why I built it
 
