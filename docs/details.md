@@ -55,7 +55,7 @@ one, on average. Lower is better.
 - On the 300 messages, with the labels as answers: 75% of the urgent ones are in the first 60 after 20 answers, 91% after 40.
   These are averages over 400 random orders, and the messages already answered count.
 - It takes a CSV or text file, or pasted lines, up to 20,000 messages. The page has a rule (Content-Security-Policy) that
-  blocks its network requests, so your messages stay in the tab. Close it, and they are gone.
+  blocks its network requests, so your messages stay in the tab. It saves nothing.
 
 ## How it was tested
 

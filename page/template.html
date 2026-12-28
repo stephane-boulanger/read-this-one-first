@@ -48,8 +48,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top { display: grid; grid-template-columns: 420px 1fr; column-gap: 60px; align-items: end; }
 h1 { font-size: 74px; letter-spacing: -.015em; text-wrap: balance; }
 .intro { margin-top: 14px; color: var(--mist); max-width: 25em; }
-.cta { display: inline-block; margin-top: 14px; padding: 11px 20px; border-radius: 8px; background: var(--lamp); color: var(--ink); font-weight: 700; text-decoration: none; }
+.ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cta { padding: 10px 14px; font-size: 17px; border: 2px solid var(--lamp); border-radius: 8px; background: var(--lamp); color: var(--ink); font-weight: 700; text-decoration: none; }
 .cta:hover { background: #ffc46f; }
+.second { background: none; color: var(--snow); border-color: var(--mist); }
+.second:hover { background: var(--body); }
 .quote { position: relative; isolation: isolate; padding: 20px 32px 18px 28px; background: #fff; color: var(--ink); --cut: 28px; }
 .quote, .quote::before, .quote::after, dialog { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
 .quote::before, .quote::after { content: ""; position: absolute; z-index: -1; }
@@ -156,16 +159,16 @@ textarea, #word, select { width: 100%; margin-top: 8px; padding: 10px 12px; bord
 .card { padding: 22px 26px; border-radius: 10px; background: var(--paper); color: var(--ink); }
 .card :focus-visible { outline-color: var(--ink); }
 .card .meta { font-size: 16px; font-weight: 600; color: var(--slate); }
-.asked { height: 246px; margin-top: 8px; overflow: auto; overflow-wrap: anywhere; white-space: pre-line; }
+.asked { height: 270px; margin-top: 8px; background: linear-gradient(transparent, var(--paper) 50%) bottom / 100% 50px no-repeat local, linear-gradient(#13242d00, #13242d2e) bottom / 100% 14px no-repeat scroll; overflow: auto; overflow-wrap: anywhere; white-space: pre-line; }
 .asked .en { font-size: 21px; line-height: 1.38; }
 .asked .fr { margin-top: 10px; color: var(--slate); }
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
 .answers button { min-height: 60px; border: 2px solid var(--ink); border-radius: 8px; background: none; font-size: 20px; font-weight: 700; }
 #yes { background: var(--lamp); border-color: var(--lamp-ink); }
 .answers button:hover { box-shadow: 0 0 0 3px #13242d33; }
-.small { display: flex; justify-content: space-between; margin-top: 6px; }
-.small button { min-height: 44px; padding: 0 8px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.small button:disabled, .answers button:disabled { opacity: .45; cursor: default; }
+.extra { display: flex; justify-content: space-between; margin-top: 6px; }
+.extra button { min-height: 44px; padding: 0 8px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.extra button:disabled, .answers button:disabled { opacity: .45; cursor: default; }
 #find { margin-top: 8px; padding-top: 12px; border-top: 1px solid #cfc6b0; font-size: 16px; }
 #find div { display: flex; gap: 8px; } #find button { margin-top: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 8px; background: none; font-weight: 600; white-space: nowrap; }
 .tally b { font: 700 88px/.9 var(--sign); color: var(--lamp); }
@@ -178,9 +181,11 @@ textarea, #word, select { width: 100%; margin-top: 8px; padding: 10px 12px; bord
 .teach [hidden] { display: none; }
 .learned h3 { margin-top: 20px; font-size: 18px; }
 .firsts { margin-top: 6px; padding: 0; list-style: none; }
-.firsts li { display: grid; grid-template-columns: 1.2em 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid #35525f; font-size: 16px; }
-.firsts li span { color: var(--lamp); font-weight: 700; }
-.firsts li p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.firsts li { border-top: 1px solid #35525f; font-size: 16px; }
+.firsts li > * { display: grid; grid-template-columns: 3.4em 1fr; gap: 10px; width: 100%; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.firsts button:hover { background: var(--body); }
+.firsts b { color: var(--lamp); }
+.firsts [aria-expanded=false] span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .column { margin-top: 16px; font-size: 16px; } .column select { width: auto; max-width: 100%; margin: 0 0 0 6px; padding: 6px 8px; }
 .learned > .acts { margin-top: 18px; }
 
@@ -276,7 +281,8 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
   .unread .open { grid-column: 1 / -1; justify-self: stretch; }
   .unread p { font-size: 18px; }
   h2 { font-size: 34px; }
-  .cta { margin-top: 10px; padding: 8px 16px; }
+  .ctas { margin-top: 10px; gap: 8px; }
+  .cta { padding: 8px 9px; font-size: 15px; }
   .teach { margin-top: 48px; }
   .source { display: grid; }
   .source button { padding: 8px 6px; font-size: 16px; }
@@ -321,7 +327,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
       <div>
         <h1>Read this one first</h1>
         <p class="intro" id="intro"></p>
-        <a class="cta" href="#teach">Teach it yourself</a>
+        <p class="ctas"><a class="cta" href="#teach">Teach it yourself</a> <a class="cta second" href="#teach" id="owncta">Sort my own messages</a></p>
       </div>
       <div class="quote" id="letter">
         <p class="when" id="when"></p>
@@ -361,14 +367,14 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
 
     <section class="teach" id="teach">
       <h2 tabindex="-1" id="teachtitle">Now teach it yourself</h2>
-      <p class="honest">Which messages would you read now? Answer a few. A small classifier learns from you, in this browser tab, and sorts all the others. Then try it on your own messages.</p>
+      <p class="honest">Which messages would you read now? Answer a few. A small classifier learns from you, in this browser tab, and sorts all the others. Then start again with your own messages.</p>
       <div class="source" role="group" aria-label="Messages to sort">
         <button id="demo" aria-pressed="true">Try with the 300 messages</button><button id="mine" aria-pressed="false">Use my own messages</button>
       </div>
       <div class="load" id="load" hidden>
         <label for="paste">Paste your messages, one per line</label>
-        <textarea id="paste" rows="5" spellcheck="false"></textarea>
-        <div class="acts"><button class="open" id="usepaste">Sort these messages</button><label class="open file">Open a CSV or text file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label></div>
+        <textarea id="paste" rows="5" spellcheck="false" autocomplete="off"></textarea>
+        <div class="acts"><button class="open" id="usepaste">Start with these messages</button><label class="open file">Open a CSV or text file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label></div>
         <p class="safe">Your messages stay in this tab: the page is not allowed to make any network request.</p>
         <p class="wrong" id="wrong" role="alert"></p>
       </div>
@@ -377,7 +383,7 @@ dialog .acts { display: flex; flex-wrap: wrap; gap: 12px; position: sticky; bott
           <p class="meta" id="asknumber"></p>
           <div class="asked" id="askedtext" tabindex="0" role="group" aria-label="The message" aria-live="polite"><p class="en" id="asken"></p><p class="fr" id="askfr" lang="fr"></p></div>
           <div class="answers"><button id="yes">Read now</button><button id="no">Can wait</button></div>
-          <div class="small"><button id="skip">Skip</button><button id="undo">Undo</button></div>
+          <div class="extra"><button id="skip">Skip</button><button id="undo">Undo</button></div>
           <form id="find" hidden><label for="word">Looking for an urgent one? Search a word</label><div><input id="word" autocomplete="off"><button>Show me one</button></div></form>
         </div>
         <div class="learned">
@@ -574,7 +580,7 @@ const followed = byId[summary.followed];
 const early = (id) => methods[id].urgent_in_first_60;
 const best = (early("claude_help") === urgent.size ? "all " : "") + early("claude_help");
 $("reachedof").textContent = `of ${urgent.size} calls for help`;
-$("intro").textContent = `A night of snow, a fictional train company, ${total} fictional messages. ${urgent.size} need help now. Read just ${urgent.size}: ask an AI how people feel, you reach ${early("claude_feel")}; ask who needs help, ${best}. Press a button.`;
+$("intro").textContent = `A snowy night, ${total} fictional messages from train passengers, ${urgent.size} calls for help. Ask an AI how people feel: ${early("claude_feel")} reach the top ${urgent.size}. Ask who needs help: ${best} do.`;
 $("when").innerHTML = `Follow this passenger: ${followed.time}, ${CHANNEL[followed.channel]}. <button>Open the message</button>`;
 $("en").textContent = followed.en;
 $("fr").textContent = followed.fr;
@@ -696,13 +702,17 @@ function draw() {
     ranked.forEach((x, i) => { lamps[x.m.id].style.setProperty("--c", i % 30); lamps[x.m.id].style.setProperty("--r", Math.floor(i / 30)); });
     $("strip").setAttribute("aria-label", `The ${items.length} messages in your order. ${reached} of the ${urgent.size} lit ones are in the first two rows.`);
   }
-  $("firsttitle").hidden = $("firsts").hidden = !score;
-  $("firsts").replaceChildren(...(score ? ranked.filter((x) => x.m.now == null).slice(0, 5) : []).map((x, i) => {
-    const li = document.createElement("li"), mark = document.createElement("span"), text = document.createElement("p");
-    mark.textContent = i + 1; text.textContent = text.title = x.m.text;
-    li.append(mark, text);
+  const marked = answers.filter((m) => m.now).length, listed = !!score && n > 4; /* before, the order is mostly chance */
+  const row = (rank, text, long) => {
+    const li = document.createElement("li"), box = document.createElement(long ? "button" : "div"), place = document.createElement("b"), words = document.createElement("span");
+    place.textContent = rank; words.textContent = text;
+    if (long) { box.setAttribute("aria-expanded", false); box.onclick = () => box.setAttribute("aria-expanded", box.getAttribute("aria-expanded") === "false"); }
+    box.append(place, words);
+    li.append(box);
     return li;
-  }));
+  };
+  $("firsttitle").hidden = $("firsts").hidden = !listed;
+  $("firsts").replaceChildren(...(listed ? [row(marked > 1 ? `1–${marked}` : 1, "Your “Read now” answers", false), ...ranked.slice(marked, marked + 5).filter((x) => x.m.now == null).map((x, i) => row(marked + i + 1, x.m.text, true))] : []));
   $("column").hidden = demo || lesson.columns.length < 2;
   $("after").hidden = demo;
   $("download").disabled = !score;
@@ -733,7 +743,7 @@ $("undo").onclick = () => {
 $("find").onsubmit = (e) => {
   e.preventDefault();
   const word = [...terms($("word").value).keys()].pop(), found = word && lesson.line.find((m) => m.now == null && m !== lesson.asking && [...m.count.keys()].some((t) => t.includes(word)));
-  if (found) { delete found.skipped; lesson.asking = found; draw(); }
+  if (found) { delete found.skipped; lesson.done = lesson.done.filter((m) => m !== found); lesson.asking = found; draw(); }
   $("says").textContent = found ? "Found one. Would you read it now?" : "No other message with this word.";
 };
 
@@ -747,6 +757,7 @@ function open(name) {
 }
 $("demo").onclick = () => open("demo");
 $("mine").onclick = () => { open("mine"); if (!lesson) $("paste").focus(); };
+$("owncta").onclick = () => { open("mine"); };
 $("other").onclick = () => { delete lessons.mine; $("mine").onclick(); };
 
 const MOST = 20000;

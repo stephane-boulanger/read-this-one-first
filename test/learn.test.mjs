@@ -67,10 +67,35 @@ test("no title, another column, and pasted lines", () => {
   assert.deepEqual(texts(""), [])
 })
 
+test("files that went wrong in the first review", () => {
+  assert.deepEqual(texts("Date;Qu'avez-vous aimé, ou pas ?\n10/12/2026;Je suis bloquée à Lyon, sans taxi\n11/12/2026;Rien, merci"), ["Je suis bloquée à Lyon, sans taxi", "Rien, merci"])
+  assert.deepEqual(texts("Comment\nI am stuck, cold, and alone\nThank you, bye\nNo news"), ["I am stuck, cold, and alone", "Thank you, bye", "No news"])
+  assert.deepEqual(texts("url,name,comment\nhttps://example.com/a/very/long/address/indeed/0001,Jean Dupont,\nhttps://example.com/a/very/long/address/indeed/0002,Anne Martin,I am locked out of my compartment"), ["I am locked out of my compartment"])
+  assert.deepEqual(texts("survey,comment\nWinter satisfaction survey for night trains,Cold food\nWinter satisfaction survey for night trains,No heating at all\nWinter satisfaction survey for night trains,Still waiting for a taxi"), ["Cold food", "No heating at all", "Still waiting for a taxi"])
+  const google = readMessages("Timestamp,\"How was your night on board? Please tell us everything, in your own words\",Comment 2026\n12/10/2026,Cold and very long,ok\n12/11/2026,The bed was fine,ok")
+  assert.deepEqual(google.items.map(m => m.text), ["Cold and very long", "The bed was fine"]); assert.ok(google.head.startsWith("Timestamp,"))
+  assert.deepEqual(texts('ResponseId,Q1\nResponse ID,"What went wrong, if anything?"\n"{""ImportId"":""_recordId""}","{""ImportId"":""QID1_TEXT""}"\nR_1,The door is stuck\nR_2,Nothing at all'), ["The door is stuck", "Nothing at all"])
+  assert.equal(decode(new TextEncoder().encode("Bloquée \uFFFD")), "Bloquée \uFFFD")
+  assert.equal(readMessages("id,text\n" + "1,hello there\n".repeat(150000)).items.length, 150000)
+})
+
+test("a quote that is never closed does not swallow the next messages", () => {
+  const open = readMessages("\"Your train is cancelled\nHelp me\nthe sign says \"wait\"\n\"two\nlines\"\nbye", { plain: true })
+  assert.deepEqual(open.items.map(m => m.text), ["\"Your train is cancelled", "Help me", "the sign says \"wait\"", "two\nlines", "bye"])
+  open.items[0].now = true; open.items[4].now = false
+  assert.equal(readMessages(sortedFile(open, learn(open.items.filter(m => m.now != null))), { column: 2 }).items.length, 5)
+  assert.deepEqual(texts("1;\"Help me\n2;\"fine; thanks\"\n3;bye now"), ["\"Help me", "fine; thanks", "bye now"])
+})
+
+test("a language without spaces is learned too", () => {
+  const score = learn([{ count: terms("電車に閉じ込められています"), now: true }, { count: terms("朝食はおいしかったです"), now: false }])
+  assert.ok(score(terms("駅に閉じ込められています")) > .55)
+})
+
 test("the download gives every line back unchanged", () => {
   const file = readMessages("id;text\n1;\"cold; croissant\"\n2;blocked outside now\n3;blocked again\n4;a warm croissant")
   file.items[0].now = false; file.items[1].now = true
   const lines = sortedFile(file, learn(file.items.filter(m => m.now != null))).replace("\uFEFF", "").trimEnd().split("\r\n")
   assert.equal(lines[0], "read order;why;id;text"); assert.equal(lines[1], "1;you said: read now;2;blocked outside now")
-  assert.match(lines[2], /^2;score \d+ of 100;3;blocked again$/); assert.equal(lines[4], '4;you said: can wait;1;"cold; croissant"')
+  assert.equal(lines[2], "2;looks like: read now;3;blocked again"); assert.equal(lines[4], '4;you said: can wait;1;"cold; croissant"')
 })

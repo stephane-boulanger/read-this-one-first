@@ -2,7 +2,8 @@
 
 // Words and pairs of words, without accents: the same as TfidfVectorizer(ngram_range=(1, 2), strip_accents="unicode")
 function terms(text) {
-  const words = text.toLowerCase().normalize("NFKD").replace(/\p{Mn}/gu, "").match(/[\p{L}\p{N}_]{2,}/gu) ?? [], count = new Map()
+  const found = text.toLowerCase().normalize("NFKD").replace(/\p{Mn}/gu, "").match(/[\p{L}\p{N}_]{2,}/gu) ?? [], count = new Map()
+  const words = found.flatMap(w => /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{sc=Thai}]/u.test(w) ? [...w].slice(1).map((c, i) => [...w][i] + c) : w) // no spaces between words: pairs of signs
   for (const t of [...words, ...words.slice(1).map((w, i) => words[i] + " " + w)]) count.set(t, (count.get(t) ?? 0) + 1)
   return count
 }
@@ -77,43 +78,47 @@ function shuffled(items, seed = 311) {
 // UTF-8, UTF-16 from Excel, or the old Windows code page
 function decode(bytes) {
   if (bytes[0] === 255 && bytes[1] === 254) return new TextDecoder("utf-16le").decode(bytes)
-  const text = new TextDecoder("utf-8").decode(bytes)
-  return text.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : text
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes) } catch { return new TextDecoder("windows-1252").decode(bytes) }
 }
 
-// Any separator, and line breaks inside quotes. raw: each line as written, to give it back unchanged
+// Rows of cells. A quote opens a cell only if it is closed at the end of the cell. raw: each line as written, to give it back unchanged
 function readTable(text, cut) {
-  text = text.replace(/^\uFEFF?(sep=.(\r\n|\r|\n))?/i, "")
-  const first = text.split(/\r?\n|\r/, 1)[0]; cut ??= [",", ";", "\t"].sort((a, b) => first.split(b).length - first.split(a).length)[0]
-  const rows = [], raw = []; let row = [], cell = "", quoted = false, start = 0
-  const endCell = () => { row.push(cell.trim()); cell = "" }, endRow = end => { endCell(); if (row.some(Boolean)) { rows.push(row); raw.push(text.slice(start, end)) } row = [] }
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]
-    if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++ } else quoted = false }
-    else if (c === '"' && !cell.trim()) { quoted = true; cell = "" }
-    else if (c === cut) endCell()
-    else if (c === "\n" || c === "\r") { endRow(i); if (c === "\r" && text[i + 1] === "\n") i++; start = i + 1 }
-    else cell += c
+  const rows = [], raw = [], quoted = new RegExp(` *"([^"]*(?:""[^"]*)*)" *(?=${cut}|\r|\n|$)`, "y")
+  let row = [], start = 0, i = 0
+  while (i < text.length) {
+    quoted.lastIndex = i; const cell = quoted.exec(text), from = i
+    if (cell) i = quoted.lastIndex; else while (i < text.length && !(cut + "\r\n").includes(text[i])) i++
+    row.push((cell ? cell[1].replaceAll('""', '"') : text.slice(from, i)).trim())
+    if (text[i] === cut && ++i < text.length) continue
+    if (row.some(Boolean)) { rows.push(row); raw.push(text.slice(start, i)) }
+    row = []; if (text[i] === "\r" && text[i + 1] === "\n") i++; start = ++i
   }
-  endRow(text.length)
-  return { rows, raw, cut }
+  return { rows, raw }
 }
 
-// The messages are in the column with the longest texts. A first line as long as a message is not a title
-const typical = list => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0
-function readMessages(text, { plain = false, column } = {}) {
-  const lines = !plain || /^[^\n"]*\t/.test(text) ? null : text.split(/\r?\n|\r/).filter(l => l.trim())
-  const { rows, raw, cut } = lines && !/^\s*"/.test(text) ? { rows: lines.map(l => [l.trim()]), raw: lines, cut: "\t" } : readTable(text, plain ? "\t" : undefined)
-  const width = Math.max(0, ...rows.map(r => r.length)), body = rows.slice(1), long = i => typical(body.map(r => (r[i] ?? "").length))
-  const columns = Array.from({ length: width }, (_, i) => i), best = column ?? columns.reduce((a, b) => long(b) > long(a) ? b : a, 0)
-  const titled = rows.length > 1 && !(plain && width === 1) && !rows[0].some(c => c.length > 60) && rows[0].every(c => !/\d{3}/.test(c))
-  const start = titled ? 1 : 0, items = []
-  rows.slice(start).forEach((r, i) => { if (r[best]) items.push({ text: r[best], raw: raw[i + start], count: terms(r[best]) }) })
-  return { items, cut, column: best, columns: columns.map(i => (titled && rows[0][i]) || `Column ${i + 1}`), head: titled ? raw[0] : columns.map(i => width === 1 ? "message" : `column ${i + 1}`).join(cut) }
+// The separator that cuts most lines like the first one. None: a single column
+function separator(text) {
+  const like = cut => { const { rows } = readTable(text.slice(0, 20000), cut), n = rows.filter(r => r.length === rows[0].length).length; return rows[0]?.length > 1 && n > rows.length / 2 ? n : 0 }
+  return ["\t", ";", ","].reduce((a, b) => like(b) > like(a) ? b : a)
 }
+
+// The messages are in the column with the most different text. A code or a web address, without spaces, is not text
+const isCode = v => /^[!-~]*$/.test(v), isValue = v => /^[\d\s.,:/-]+$/.test(v)
+function readMessages(text, { plain = false, column } = {}) {
+  text = text.replace(/^\uFEFF?(sep=.(\r\n|\r|\n))?/i, "")
+  const lines = plain && !/^[^\n"]*\t/.test(text), cut = lines ? "\0" : plain ? "\t" : separator(text), { rows, raw } = readTable(text, cut)
+  const width = rows.reduce((w, r) => Math.max(w, r.length), 0), columns = Array.from({ length: width }, (_, i) => i)
+  const amount = columns.map(i => [...new Set(rows.slice(1).map(r => r[i] ?? ""))].reduce((sum, v) => sum + (isCode(v) ? 0 : v.length), 0)), best = column ?? Math.max(0, amount.indexOf(Math.max(...amount)))
+  // Titles: short, and no number or date among them. Qualtrics adds two more lines, the last one with "ImportId"
+  const titled = rows.length > 1 && !(plain && width === 1) && !rows[0].some(v => width === 1 ? v.length > 60 : isValue(v) || v.length > 160)
+  const start = titled ? 1 + Math.max(0, rows.slice(0, 3).findIndex(r => r.some(v => v.startsWith('{"ImportId"')))) : 0, items = []
+  rows.slice(start).forEach((r, i) => { if (r[best]) items.push({ text: r[best], raw: lines ? cell(r[best]) : raw[i + start], count: terms(r[best]) }) })
+  return { items, cut: lines ? "\t" : cut, column: best, columns: columns.map(i => (titled && rows[0][i]) || `Column ${i + 1}`), head: titled ? raw[0] : width === 1 ? "message" : columns.map(i => `column ${i + 1}`).join(cut) }
+}
+const cell = text => /["\t\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 
 // The visitor's own lines, unchanged, after the reading order and the reason
 function sortedFile({ items, head, cut }, score) {
-  const why = ({ m, s }) => m.now === true ? "you said: read now" : m.now === false ? "you said: can wait" : `score ${Math.round(100 * s)} of 100`
+  const why = ({ m, s }) => m.now === true ? "you said: read now" : m.now === false ? "you said: can wait" : s > .5 ? "looks like: read now" : "looks like: can wait"
   return "\uFEFF" + [["read order", "why", head], ...readingOrder(items, score).map((x, i) => [i + 1, why(x), x.m.raw])].map(l => l.join(cut)).join("\r\n") + "\r\n"
 }
